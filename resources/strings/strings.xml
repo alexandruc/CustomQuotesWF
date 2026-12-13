@@ -17,7 +17,6 @@
     <string id="Interval15m">15 minutes</string>
     <string id="Interval1h">1 hour</string>
 
-    <string id="ShowSecondsTitle">Show seconds</string>
     <string id="LeadingZeroTitle">Leading zero on hours</string>
 
     <string id="DateFormatTitle">Date format</string>
@@ -31,7 +30,6 @@
     <string id="UnitKm">Kilometers</string>
     <string id="UnitMiles">Miles</string>
 
-    <string id="BatteryPercentTitle">Show battery percentage</string>
     <string id="FontStyleTitle">Font style</string>
     <string id="FontDefault">Default</string>
     <string id="FontLarge">Large text</string>

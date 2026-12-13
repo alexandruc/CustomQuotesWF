@@ -4,17 +4,11 @@ using Toybox.WatchUi;
 
 var gTheme;
 var gPhrases;
-var gWeatherCondition = -1;
-var gIsNight = false;
-var gSunEventIsRise = true;
-var gSunEventSecs = 0;
-// Active font preset (set from the FontStyle setting): clock, date, quote,
-// metric values.
+// Active fonts (set from the FontStyle/FontType settings by the face view).
 var gFontClock = Graphics.FONT_NUMBER_HOT;
-var gFontSeconds = Graphics.FONT_SMALL;
 var gFontDate = Graphics.FONT_TINY;
 var gFontQuote = Graphics.FONT_TINY;
-var gFontValue = Graphics.FONT_XTINY;
+var gFontValue = Graphics.FONT_TINY;
 // Color of the time and date only (ClockColor setting / on-watch style);
 // all other texts keep their theme colors.
 var gClockColor = 0xFFFFFF;

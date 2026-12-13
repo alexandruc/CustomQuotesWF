@@ -3,13 +3,11 @@
     <property id="Theme" type="number">0</property>
     <property id="Quotes" type="array"></property>
     <property id="PhraseInterval" type="number">300</property>
-    <property id="ShowSeconds" type="boolean">true</property>
     <property id="LeadingZero" type="boolean">true</property>
-    <property id="DateFormat" type="number">0</property>
+    <property id="DateFormat" type="number">2</property>
     <property id="DistanceUnit" type="number">0</property>
-    <property id="BatteryPercent" type="boolean">true</property>
     <property id="FontStyle" type="number">0</property>
-    <property id="FontType" type="number">0</property>
+    <property id="FontType" type="number">3</property>
     <property id="ClockColor" type="number">0</property>
 
 </properties>

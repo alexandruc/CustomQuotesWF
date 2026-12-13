@@ -60,10 +60,6 @@
         </settingConfig>
     </setting>
 
-    <setting propertyKey="@Properties.ShowSeconds" title="@Strings.ShowSecondsTitle">
-        <settingConfig type="boolean"/>
-    </setting>
-
     <setting propertyKey="@Properties.LeadingZero" title="@Strings.LeadingZeroTitle">
         <settingConfig type="boolean"/>
     </setting>
@@ -85,9 +81,6 @@
         </settingConfig>
     </setting>
 
-    <setting propertyKey="@Properties.BatteryPercent" title="@Strings.BatteryPercentTitle">
-        <settingConfig type="boolean"/>
-    </setting>
     <setting propertyKey="@Properties.FontStyle" title="@Strings.FontStyleTitle">
         <settingConfig type="list">
             <listEntry value="0">@Strings.FontDefault</listEntry>

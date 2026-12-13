@@ -2,39 +2,5 @@
 <layouts>
     <layout id="WatchFace">
         <drawable class="Background"/>
-        <drawable id="MetricIcons" class="MetricIcons"/>
-
-
-        <label id="DateLabel"
-               x="center" y="42%"
-               text=""
-               font="Graphics.FONT_TINY"
-               justification="Graphics.TEXT_JUSTIFY_CENTER"
-               color="Graphics.COLOR_WHITE"/>
-
-        <label id="StepsLabel"
-               x="25%" y="80%"
-               text=""
-               font="Graphics.FONT_XTINY"
-               justification="Graphics.TEXT_JUSTIFY_CENTER"
-               color="Graphics.COLOR_WHITE"/>
-
-        <label id="SunLabel"
-               x="50%" y="80%"
-               text=""
-               font="Graphics.FONT_XTINY"
-               justification="Graphics.TEXT_JUSTIFY_CENTER"
-               color="Graphics.COLOR_WHITE"/>
-
-
-        <label id="WeatherLabel"
-               x="75%" y="80%"
-               text=""
-               font="Graphics.FONT_XTINY"
-               justification="Graphics.TEXT_JUSTIFY_CENTER"
-               color="Graphics.COLOR_WHITE"/>
-
-        <drawable id="Clock" class="Clock"/>
-        <drawable id="Battery" class="BatteryMeter"/>
     </layout>
 </layouts>
