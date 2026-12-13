@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
+    <!-- Shown as the "Customize" entry when the face is selected on the watch
+         (System 5.1+ devices, e.g. fr970). Style ids 0-3 change only the time
+         and date color (ClockColor); ids 4-8 switch the font type (FontType).
+         Accent colors map to the nearest Theme. Changes preview live while
+         browsing and are persisted when Apply is pressed. -->
+    <watchface-config>
+        <styles>
+            <style id="0" label="@Strings.StyleClockAccent" default="true"/>
+            <style id="1" label="@Strings.StyleClockWhite"/>
+            <style id="2" label="@Strings.StyleClockCyan"/>
+            <style id="3" label="@Strings.StyleClockAmber"/>
+            <style id="4" label="@Strings.StyleFontSystem"/>
+            <style id="5" label="@Strings.StyleFontRoboto"/>
+            <style id="6" label="@Strings.StyleFontCondensed"/>
+            <style id="7" label="@Strings.StyleFontCondBold"/>
+            <style id="8" label="@Strings.StyleFontItalic"/>
+        </styles>
+        <accentColors>
+            <color label="@Strings.ThemeDark" default="true">0x00AAAA</color>
+            <color label="@Strings.ThemeLight">0x0055AA</color>
+            <color label="@Strings.ThemeNeon">0x00FFAA</color>
+            <color label="@Strings.ThemeSolar">0xFFAA00</color>
+        </accentColors>
+    </watchface-config>
+</resources>

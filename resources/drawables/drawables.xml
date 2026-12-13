@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<drawables>
+    <bitmap id="LauncherIcon" filename="launcher_icon.png" dithering="none"/>
+    <bitmap id="IconShoe" filename="icon_shoe.png" dithering="none"/>
+    <bitmap id="IconSunrise" filename="icon_sunrise.png" dithering="none"/>
+    <bitmap id="IconSunset" filename="icon_sunset.png" dithering="none"/>
+
+    <bitmap id="IconSun" filename="icon_sun.png" dithering="none"/>
+    <bitmap id="IconMoon" filename="icon_moon.png" dithering="none"/>
+    <bitmap id="IconPartly" filename="icon_partly.png" dithering="none"/>
+    <bitmap id="IconCloud" filename="icon_cloud.png" dithering="none"/>
+    <bitmap id="IconRain" filename="icon_rain.png" dithering="none"/>
+    <bitmap id="IconSnow" filename="icon_snow.png" dithering="none"/>
+    <bitmap id="IconStorm" filename="icon_storm.png" dithering="none"/>
+    <bitmap id="IconFog" filename="icon_fog.png" dithering="none"/>
+    <bitmap id="IconWind" filename="icon_wind.png" dithering="none"/>
+</drawables>

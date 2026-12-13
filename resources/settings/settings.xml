@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<settings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
+    <setting propertyKey="@Properties.Theme" title="@Strings.ThemeTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.ThemeDark</listEntry>
+            <listEntry value="1">@Strings.ThemeLight</listEntry>
+            <listEntry value="2">@Strings.ThemeNeon</listEntry>
+            <listEntry value="3">@Strings.ThemeSolar</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.Quotes" title="@Strings.QuotesTitle" maxLength="11">
+        <setting title="@Strings.QuoteTitle" type="string">
+            <settingConfig id="quote" type="alphaNumeric" maxLength="150"/>
+        </setting>
+        <defaults>
+            <entry>
+                <default id="quote">Be present</default>
+            </entry>
+            <entry>
+                <default id="quote">No situation is as desperate as it seems</default>
+            </entry>
+            <entry>
+                <default id="quote">Do hard things</default>
+            </entry>
+            <entry>
+                <default id="quote">Friction builds resilience</default>
+            </entry>
+            <entry>
+                <default id="quote">80% of the job is showing up</default>
+            </entry>
+            <entry>
+                <default id="quote">Some things are in our control and others not</default>
+            </entry>
+            <entry>
+                <default id="quote">What stands in the way becomes the way</default>
+            </entry>
+            <entry>
+                <default id="quote">We suffer more in imagination than in reality</default>
+            </entry>
+            <entry>
+                <default id="quote">Happiness is not attained by achieving your desires, but by eliminating them</default>
+            </entry>
+            <entry>
+                <default id="quote">A good traveller has no fixed plans and is not intent on arriving</default>
+            </entry>
+            <entry>
+                <default id="quote">Never complain, never explain</default>
+            </entry>
+        </defaults>
+    </setting>
+
+    <setting propertyKey="@Properties.PhraseInterval" title="@Strings.PhraseIntervalTitle">
+        <settingConfig type="list">
+            <listEntry value="30">@Strings.Interval30s</listEntry>
+            <listEntry value="60">@Strings.Interval1m</listEntry>
+            <listEntry value="300">@Strings.Interval5m</listEntry>
+            <listEntry value="900">@Strings.Interval15m</listEntry>
+            <listEntry value="3600">@Strings.Interval1h</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.ShowSeconds" title="@Strings.ShowSecondsTitle">
+        <settingConfig type="boolean"/>
+    </setting>
+
+    <setting propertyKey="@Properties.LeadingZero" title="@Strings.LeadingZeroTitle">
+        <settingConfig type="boolean"/>
+    </setting>
+
+    <setting propertyKey="@Properties.DateFormat" title="@Strings.DateFormatTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.DateLong</listEntry>
+            <listEntry value="1">@Strings.DateNumeric</listEntry>
+            <listEntry value="2">@Strings.DateWeekday</listEntry>
+            <listEntry value="3">@Strings.DateShort</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.DistanceUnit" title="@Strings.DistanceUnitTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.UnitSteps</listEntry>
+            <listEntry value="1">@Strings.UnitKm</listEntry>
+            <listEntry value="2">@Strings.UnitMiles</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.BatteryPercent" title="@Strings.BatteryPercentTitle">
+        <settingConfig type="boolean"/>
+    </setting>
+    <setting propertyKey="@Properties.FontStyle" title="@Strings.FontStyleTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.FontDefault</listEntry>
+            <listEntry value="1">@Strings.FontLarge</listEntry>
+            <listEntry value="2">@Strings.FontCompact</listEntry>
+            <listEntry value="3">@Strings.FontMild</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.FontType" title="@Strings.FontTypeTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.TypeSystem</listEntry>
+            <listEntry value="1">@Strings.TypeRoboto</listEntry>
+            <listEntry value="2">@Strings.TypeCondensed</listEntry>
+            <listEntry value="3">@Strings.TypeCondensedBold</listEntry>
+            <listEntry value="4">@Strings.TypeItalic</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.ClockColor" title="@Strings.ClockColorTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.ClockAccent</listEntry>
+            <listEntry value="1">@Strings.ClockWhite</listEntry>
+            <listEntry value="2">@Strings.ClockCyan</listEntry>
+            <listEntry value="3">@Strings.ClockAmber</listEntry>
+        </settingConfig>
+    </setting>
+
+</settings>

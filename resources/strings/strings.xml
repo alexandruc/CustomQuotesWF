@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<strings>
+    <string id="AppName">CustomQuotesWF</string>
+
+    <string id="ThemeTitle">Theme</string>
+    <string id="ThemeDark">Dark</string>
+    <string id="ThemeLight">Light</string>
+    <string id="ThemeNeon">Neon</string>
+    <string id="ThemeSolar">Solar</string>
+
+    <string id="QuotesTitle">My quotes (add up to 11)</string>
+    <string id="QuoteTitle">Quote</string>
+    <string id="PhraseIntervalTitle">Quote change interval</string>
+    <string id="Interval30s">30 seconds</string>
+    <string id="Interval1m">1 minute</string>
+    <string id="Interval5m">5 minutes</string>
+    <string id="Interval15m">15 minutes</string>
+    <string id="Interval1h">1 hour</string>
+
+    <string id="ShowSecondsTitle">Show seconds</string>
+    <string id="LeadingZeroTitle">Leading zero on hours</string>
+
+    <string id="DateFormatTitle">Date format</string>
+    <string id="DateLong">Month day, year</string>
+    <string id="DateNumeric">Day/month/year</string>
+    <string id="DateWeekday">Weekday day month</string>
+    <string id="DateShort">Weekday day</string>
+
+    <string id="DistanceUnitTitle">Distance / steps display</string>
+    <string id="UnitSteps">Steps</string>
+    <string id="UnitKm">Kilometers</string>
+    <string id="UnitMiles">Miles</string>
+
+    <string id="BatteryPercentTitle">Show battery percentage</string>
+    <string id="FontStyleTitle">Font style</string>
+    <string id="FontDefault">Default</string>
+    <string id="FontLarge">Large text</string>
+    <string id="FontCompact">Compact</string>
+    <string id="FontMild">Mild numbers</string>
+    <string id="FontTypeTitle">Font type</string>
+    <string id="TypeSystem">System (default)</string>
+    <string id="TypeRoboto">Roboto (vector)</string>
+    <string id="TypeCondensed">Roboto Condensed</string>
+    <string id="TypeCondensedBold">Roboto Condensed Bold</string>
+    <string id="TypeItalic">Roboto Italic</string>
+    <string id="ClockColorTitle">Time &amp; date color</string>
+    <string id="ClockAccent">Theme accent</string>
+    <string id="ClockWhite">White</string>
+    <string id="ClockCyan">Cyan</string>
+    <string id="ClockAmber">Amber</string>
+    <string id="StyleClockAccent">Clock: accent</string>
+    <string id="StyleClockWhite">Clock: white</string>
+    <string id="StyleClockCyan">Clock: cyan</string>
+    <string id="StyleClockAmber">Clock: amber</string>
+    <string id="StyleFontSystem">Font: system</string>
+    <string id="StyleFontRoboto">Font: roboto</string>
+    <string id="StyleFontCondensed">Font: condensed</string>
+    <string id="StyleFontCondBold">Font: condensed bold</string>
+    <string id="StyleFontItalic">Font: italic</string>
+
+    <!-- Baked fallback quotes (used until the Quotes setting is seeded).
+         Keep in sync with the <defaults> in resources/settings/settings.xml. -->
+    <string id="Quote1">Be present</string>
+    <string id="Quote2">No situation is as desperate as it seems</string>
+    <string id="Quote3">Do hard things</string>
+    <string id="Quote4">Friction builds resilience</string>
+    <string id="Quote5">80% of the job is showing up</string>
+    <string id="Quote6">Some things are in our control and others not</string>
+    <string id="Quote7">What stands in the way becomes the way</string>
+    <string id="Quote8">We suffer more in imagination than in reality</string>
+    <string id="Quote9">Happiness is not attained by achieving your desires, but by eliminating them</string>
+    <string id="Quote10">A good traveller has no fixed plans and is not intent on arriving</string>
+    <string id="Quote11">Never complain, never explain</string>
+</strings>
