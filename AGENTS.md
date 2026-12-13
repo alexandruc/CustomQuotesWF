@@ -31,7 +31,7 @@ source/Background.mc             background fill drawable
 source/Props.mc                  typed settings reads with defaults
 resources/drawables/             original 72px row icons + launcher icon
 resources/drawables/drawables.xml
-resources-legacy/drawables.xml   24px icon copies for pre-API-4 devices
+resources-legacy/drawables.xml   16px icon copies for pre-API-4 devices
 resources/layouts/layout.xml     just the Background drawable; the view draws the rest
 resources/settings/              settings.xml (UI) + properties.xml (defaults)
 resources/strings/strings.xml
@@ -41,7 +41,7 @@ resources/strings/strings.xml
 
 ```bash
 ./build.sh                 # fr970
-./build.sh fr245           # legacy path (24px icons, no vector fonts)
+./build.sh fr245           # legacy path (16px icons, no vector fonts)
 ./build.sh package         # release .iq
 ./sim.sh fr970 shot.png    # build + launch simulator + screenshot
 python3 tools/gen-quotes.py   # bake quotes.txt (build.sh/sim.sh do this too)
@@ -60,8 +60,10 @@ python3 tools/gen-quotes.py   # bake quotes.txt (build.sh/sim.sh do this too)
 - The battery meter is drawn with `Dc` primitives (rounded rect + nub + level
   fill), not a bitmap.
 - The metrics row is four two-line groups (icon above a centered value) at
-  0.125/0.375/0.625/0.875 of the width. On a 240px screen the value font drops
-  to `FONT_XTINY` so a five-digit step count clears the neighbouring columns.
+  0.125/0.375/0.625/0.875 of the width. On a 240px screen the value font is
+  `FONT_TINY` (16px icons) so a five-digit step count clears its neighbours;
+  verified with "12345". A compact screen also moves the date/time/rules down
+  (round-edge crop) and caps the quote at two rows inside a narrower band.
 - The sun group shows the next event: sunrise today, sunset after that,
   tomorrow's sunrise once the sun has set (`UpdateSun` may call the ephemeris
   for `now + 1 day` once per 15 minutes).

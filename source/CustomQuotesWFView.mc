@@ -59,13 +59,15 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         ["RobotoItalic", "RobotoRegular"],
     ];
 
-    // Layout, as fractions of the screen size.
-    hidden const DATE_Y = 0.060;
-    hidden const TIME_Y = 0.215;
-    hidden const RULE1_Y = 0.330;
-    hidden const RULE2_Y = 0.485;
-    hidden const ICON_Y = 0.378;
-    hidden const VALUE_Y = 0.438;
+    // Layout, as fractions of the screen size. The vertical stops move on
+    // 240px MIP screens (set in onLayout): their system bitmap clock is short
+    // but wide-font values need a taller band.
+    hidden var dateY = 0.060;
+    hidden var timeY = 0.215;
+    hidden var rule1Y = 0.330;
+    hidden var rule2Y = 0.485;
+    hidden var iconY = 0.378;
+    hidden var valueY = 0.438;
     hidden const RULE_X0 = 0.09;
     hidden const RULE_X1 = 0.91;
     hidden const COL0 = 0.125;
@@ -73,11 +75,12 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
     hidden const COL2 = 0.625;
     hidden const COL3 = 0.875;
     hidden const ICON_FRAC = 0.062;
-    hidden const VALUE_FRAC = 0.058;
-    hidden const QUOTE_TOP = 0.52;
-    hidden const QUOTE_BOT = 0.93;
-    hidden const QUOTE_W = 0.88;
-    hidden const QUOTE_ROWS = 3;
+    hidden const VALUE_FRAC = 0.070;
+    hidden const QUOTE_FRAC = 0.088;
+    hidden var quoteTop = 0.52;
+    hidden var quoteBot = 0.93;
+    hidden var quoteW = 0.88;
+    hidden var quoteRows = 3;
     hidden const QUOTE_SCROLL_SECS = 4;
 
     function initialize() {
@@ -88,6 +91,32 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         setLayout(Rez.Layouts.WatchFace(dc));
         width = dc.getWidth();
         height = dc.getHeight();
+        if (height < 300) {
+            // Compact MIP: the round edge crops a date at 0.06 and the
+            // 16px icons + bitmap values need a taller band.
+            dateY = 0.085;
+            timeY = 0.215;
+            rule1Y = 0.305;
+            iconY = 0.352;
+            valueY = 0.442;
+            rule2Y = 0.505;
+            // Round 240px edge: a third row at FONT_SMALL would be clipped.
+            quoteTop = 0.50;
+            quoteBot = 0.88;
+            quoteW = 0.78;
+            quoteRows = 2;
+        } else {
+            dateY = 0.060;
+            timeY = 0.215;
+            rule1Y = 0.330;
+            iconY = 0.378;
+            valueY = 0.438;
+            rule2Y = 0.485;
+            quoteTop = 0.52;
+            quoteBot = 0.93;
+            quoteW = 0.88;
+            quoteRows = 3;
+        }
         applyFonts();
         loadAssets();
     }
@@ -153,7 +182,7 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
             if (clockFont != null) {
                 gFontClock = clockFont;
                 gFontDate = typefaceAt((height * 0.070).toNumber());
-                quotePx = (height * 0.075).toNumber();
+                quotePx = (height * QUOTE_FRAC).toNumber();
                 gFontQuote = typefaceAt(quotePx);
                 gFontValue = typefaceAt((height * VALUE_FRAC).toNumber());
             } else {
@@ -190,10 +219,11 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
             gFontClock = Graphics.FONT_NUMBER_MEDIUM;
         }
         gFontDate = Graphics.FONT_TINY;
-        gFontQuote = Graphics.FONT_TINY;
+        gFontQuote = Graphics.FONT_SMALL;
         // Four two-line groups on a 240px MIP screen leave ~60px per column;
-        // a five-digit step count in FONT_TINY nearly touches its neighbours.
-        gFontValue = (height > 0 && height < 300) ? Graphics.FONT_XTINY : Graphics.FONT_TINY;
+        // a five-digit step count in FONT_SMALL would cross into its
+        // neighbours, so compact displays keep the value font one step down.
+        gFontValue = (height > 0 && height < 300) ? Graphics.FONT_TINY : Graphics.FONT_SMALL;
     }
 
     hidden function typefaceAt(px) {
@@ -299,7 +329,7 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         dc.setColor(gClockColor, Graphics.COLOR_TRANSPARENT);
         dc.drawText(
             width / 2,
-            (height * TIME_Y).toNumber(),
+            (height * timeY).toNumber(),
             gFontClock,
             hourStr + ":" + ct.min.format("%02d"),
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
@@ -330,7 +360,7 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         dc.setColor(gClockColor, Graphics.COLOR_TRANSPARENT);
         dc.drawText(
             width / 2,
-            (height * DATE_Y).toNumber(),
+            (height * dateY).toNumber(),
             gFontDate,
             text.toUpper(),
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
@@ -341,8 +371,8 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         dc.setColor(gTheme.metricLabel, Graphics.COLOR_TRANSPARENT);
         var x0 = (width * RULE_X0).toNumber();
         var x1 = (width * RULE_X1).toNumber();
-        var y1 = (height * RULE1_Y).toNumber();
-        var y2 = (height * RULE2_Y).toNumber();
+        var y1 = (height * rule1Y).toNumber();
+        var y2 = (height * rule2Y).toNumber();
         dc.drawLine(x0, y1, x1, y1);
         dc.drawLine(x0, y2, x1, y2);
     }
@@ -436,8 +466,8 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         if (s < 10) {
             s = 10;
         }
-        var iconY = (height * ICON_Y).toNumber();
-        var valueY = (height * VALUE_Y).toNumber();
+        var iy = (height * iconY).toNumber();
+        var vy = (height * valueY).toNumber();
 
         var steps = "--";
         if (distanceUnit == 0) {
@@ -458,31 +488,31 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
             sunText = formatClock(sunVal);
         }
 
-        drawTwoLine(dc, weatherIconRef(), weatherTemp, (width * COL0).toNumber(), iconY, s, valueY);
+        drawTwoLine(dc, weatherIconRef(), weatherTemp, (width * COL0).toNumber(), iy, s, vy);
         drawTwoLine(dc, sunIsRise ? sunriseIcon : sunsetIcon, sunText,
-            (width * COL1).toNumber(), iconY, s, valueY);
-        drawTwoLine(dc, stepsRef, steps, (width * COL2).toNumber(), iconY, s, valueY);
-        drawBattery(dc, (width * COL3).toNumber(), iconY, s, valueY);
+            (width * COL1).toNumber(), iy, s, vy);
+        drawTwoLine(dc, stepsRef, steps, (width * COL2).toNumber(), iy, s, vy);
+        drawBattery(dc, (width * COL3).toNumber(), iy, s, vy);
     }
 
     // Icon above, value below, both centered on the column.
-    hidden function drawTwoLine(dc, ref, text, cx, iconY, s, valueY) {
+    hidden function drawTwoLine(dc, ref, text, cx, iy, s, vy) {
         if (ref == null) {
             return;
         }
-        // drawScaledBitmap is API 4.0; older devices get 24px sources instead
+        // drawScaledBitmap is API 4.0; older devices get 16px sources instead
         // (resources-legacy) and draw them as-is.
         var scaled = dc has :drawScaledBitmap;
-        var icon = scaled ? s : 24;
+        var icon = scaled ? s : 16;
         if (scaled) {
-            dc.drawScaledBitmap(cx - s / 2, iconY - s / 2, s, s, ref);
+            dc.drawScaledBitmap(cx - s / 2, iy - s / 2, s, s, ref);
         } else {
-            dc.drawBitmap(cx - icon / 2, iconY - icon / 2, ref);
+            dc.drawBitmap(cx - icon / 2, iy - icon / 2, ref);
         }
         dc.setColor(gTheme.metricValue, Graphics.COLOR_TRANSPARENT);
         dc.drawText(
             cx,
-            valueY,
+            vy,
             gFontValue,
             text,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
@@ -491,7 +521,7 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
 
     // The original face's battery meter above the percentage: outline + nub
     // with the level fill.
-    hidden function drawBattery(dc, cx, iconY, s, valueY) {
+    hidden function drawBattery(dc, cx, iy, s, vy) {
         var level = System.getSystemStats().battery.toNumber();
         var color = gTheme.metricValue;
         if (level <= 10) {
@@ -505,7 +535,7 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         }
         var mw = (mh * 1.9).toNumber();
         var x = cx - mw / 2;
-        var top = iconY - mh / 2;
+        var top = iy - mh / 2;
         var body = mw - 3; // 3px nub on the right
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         dc.drawRoundedRectangle(x, top, body, mh, 2);
@@ -521,7 +551,7 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         dc.setColor(gTheme.metricValue, Graphics.COLOR_TRANSPARENT);
         dc.drawText(
             cx,
-            valueY,
+            vy,
             gFontValue,
             level.format("%d") + "%",
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
@@ -632,9 +662,9 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         if (phrase.length() == 0) {
             return;
         }
-        var maxW = (width * QUOTE_W).toNumber();
-        var top = (height * QUOTE_TOP).toNumber();
-        var bot = (height * QUOTE_BOT).toNumber();
+        var maxW = (width * quoteW).toNumber();
+        var top = (height * quoteTop).toNumber();
+        var bot = (height * quoteBot).toNumber();
         var avail = bot - top;
         var lineH = (dc.getTextDimensions("Ag", gFontQuote) as Lang.Array<Lang.Number>)[1];
         if (avail <= 0 || lineH <= 0) {
@@ -652,8 +682,8 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         }
 
         var rows = avail / lineH;
-        if (rows > QUOTE_ROWS) {
-            rows = QUOTE_ROWS;
+        if (rows > quoteRows) {
+            rows = quoteRows;
         }
         if (rows < 1) {
             rows = 1;

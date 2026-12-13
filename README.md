@@ -16,14 +16,15 @@ large rotating quote.
 - Built-in quotes come from `quotes.txt` (one per line), baked in at build
   time; quotes set in Garmin Connect (up to 11) replace them. Text is wrapped
   to 88% of the screen width at a large size; short quotes render on one line,
-  up to three lines are shown, and longer quotes scroll one line at a time.
+  up to three lines are shown (two on compact 240px screens), and longer
+  quotes scroll one line at a time.
   No author/title lines.
 - Always-on/low power renders only the time (burn-in and battery friendly).
 - Four color themes (Dark, Light, Neon, Solar; MIP 4x4x4 lattice colors),
   time/date color override, font style preset and vector font type
   (Roboto / Condensed / Condensed Bold / Italic).
 - Responsive: API 4+ devices scale the 72px icons to the row height; pre-API-4
-  devices (fr245/fr245m/fr945) use 24px copies from `resources-legacy/` and a
+  devices (fr245/fr245m/fr945) use 16px copies from `resources-legacy/` and a
   vector-font-free layout.
 
 ## Adding quotes
@@ -49,7 +50,7 @@ font type and time/date color. See `resources/settings/`.
 ## Assets
 
 Row icons are the face's original 72px PNGs in `resources/drawables/`;
-`resources-legacy/` holds 24px copies used by pre-API-4 devices. The battery
+`resources-legacy/` holds 16px copies used by pre-API-4 devices. The battery
 meter is drawn (outline, nub, level fill), not a bitmap. Everything else is
 drawn with the `Dc` API, so there are no generated assets to rebuild.
 
