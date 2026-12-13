@@ -24,8 +24,9 @@ fr970, 240×240 on the fr245, all from the current build (`./sim.sh <device>`).
   Icons and values are centered as a pair in the band; five-digit step counts
   are fit by stepping the value font down so columns never overlap.
 - The row reuses the original face's 72 px icon art (`icon_*.png`), scaled to
-  the band. Pre-API-4 devices (fr245/fr245m/fr945) use the 16 px copies in
-  `resources-legacy/` at native size.
+  the band. Devices without `drawScaledBitmap` (fr245-class and some API 5.x
+  MIP watches such as fr255s/fr255sm) fall back to the 16 px copies
+  (`Icon*Small`) at native size; the capability is probed once at layout.
 - Built-in quotes come from `quotes.txt` (one per line), baked in at build
   time; a `Quotes` list set in Garmin Connect (up to 11 entries) replaces them.
   Quotes appear in **random order**: a shuffled deck shows every quote once per
@@ -72,14 +73,16 @@ Garmin Connect settings (`resources/settings/`):
 
 ## Assets
 
-Row icons are the face's original 72 px PNGs in `resources/drawables/`;
-`resources-legacy/` holds 16 px copies used by pre-API-4 devices. The battery
+Row icons are the face's original 72 px PNGs in `resources/drawables/`; the
+`small/` subdirectory holds the 16 px fallback copies (`Icon*Small`). The battery
 meter is drawn (outline, nub, level fill), not a bitmap. Everything else is
 drawn with the `Dc` API, so there are no generated assets to rebuild.
 
 ## Build
 
 Requires the Connect IQ SDK (9.1.0) and the developer key at `../developer_key`.
+The manifest targets 36 products across the Forerunner, epix, fēnix 7/8 and venu
+families (52 builds with size variants).
 
 ```bash
 ./build.sh            # bin/CustomQuotesWF.prg for fr970 (default)

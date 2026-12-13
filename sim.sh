@@ -29,6 +29,12 @@ echo "Launching simulator..."
 open -a "$SIMULATOR_APP"
 sleep 4
 
+# The simulator auto-runs the last installed app on start; a monkeydo push
+# does not relaunch an app that is already running, so the screen would keep
+# the stale build. Kill it first, then push.
+osascript -e 'tell application "System Events" to tell process "simulator" to click menu item "Kill App" of menu 1 of menu bar item "File" of menu bar 1' >/dev/null 2>&1 || true
+sleep 1
+
 nohup "$SDK_DIR/bin/monkeydo" "bin/CustomQuotesWF.prg" "$DEVICE" > /tmp/monkeydo_customquoteswf.log 2>&1 &
 sleep 6
 

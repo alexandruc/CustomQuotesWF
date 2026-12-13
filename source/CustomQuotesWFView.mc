@@ -36,6 +36,11 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
     hidden var sunsetIcon = null;
     hidden var weatherRef = null;
     hidden var weatherKindCached = -1;
+    // drawScaledBitmap is declared from API 4.0 but some devices (e.g. fr255s)
+    // do not implement it: `dc has :drawScaledBitmap` is true there while the
+    // call aborts the app. Probe once with a throwaway 2x2 draw and fall back
+    // to the 16px icon set when it raises.
+    hidden var iconScaleOk = false;
 
     hidden var quoteLines as Lang.Array<Lang.String>? = null;
     hidden var quoteKey = "";
@@ -119,8 +124,21 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
             quoteRows = 3;
         }
         applyFonts();
+        iconScaleOk = probeIconScaling(dc);
         layoutMetrics(dc);
         loadAssets();
+    }
+
+    hidden function probeIconScaling(dc) {
+        if (!(dc has :drawScaledBitmap)) {
+            return false;
+        }
+        try {
+            dc.drawScaledBitmap(0, 0, 2, 2, WatchUi.loadResource(Rez.Drawables.IconShoeSmall));
+            return true;
+        } catch (e) {
+            return false;
+        }
     }
 
     function onShow() {
@@ -274,7 +292,7 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
     // Centers the icon+value pair between the rules: a fixed gap between the
     // two, equal margins above and below, so neither hugs a rule.
     hidden function layoutMetrics(dc) {
-        var s = iconPx(dc);
+        var s = iconPx();
         var lh = (dc.getTextDimensions("Ag", gFontValue) as Lang.Array<Lang.Number>)[1];
         var bandTop = height * rule1Y;
         var bandBot = height * rule2Y;
@@ -284,10 +302,10 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         valueCY = (top + s + gap + lh / 2).toNumber();
     }
 
-    // Row icon edge: vector devices scale the 72px art, pre-API-4 devices
-    // draw the 16px legacy copies at their native size.
-    hidden function iconPx(dc) {
-        if (!(dc has :drawScaledBitmap)) {
+    // Row icon edge: scaled art where the device supports drawScaledBitmap,
+    // the native 16px copies elsewhere. Keeps the icon+value pair centered.
+    hidden function iconPx() {
+        if (!iconScaleOk) {
             return 16;
         }
         var s = (height * ICON_FRAC).toNumber();
@@ -321,12 +339,19 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
     }
 
     // The three row icons are resident (one weather icon swaps on change).
+    // Sized icons when scaled drawing works, the 16px set otherwise.
     hidden function loadAssets() {
         weatherRef = null;
         weatherKindCached = -1;
-        stepsRef = WatchUi.loadResource(Rez.Drawables.IconShoe);
-        sunriseIcon = WatchUi.loadResource(Rez.Drawables.IconSunrise);
-        sunsetIcon = WatchUi.loadResource(Rez.Drawables.IconSunset);
+        if (iconScaleOk) {
+            stepsRef = WatchUi.loadResource(Rez.Drawables.IconShoe);
+            sunriseIcon = WatchUi.loadResource(Rez.Drawables.IconSunrise);
+            sunsetIcon = WatchUi.loadResource(Rez.Drawables.IconSunset);
+        } else {
+            stepsRef = WatchUi.loadResource(Rez.Drawables.IconShoeSmall);
+            sunriseIcon = WatchUi.loadResource(Rez.Drawables.IconSunriseSmall);
+            sunsetIcon = WatchUi.loadResource(Rez.Drawables.IconSunsetSmall);
+        }
     }
 
     function onUpdate(dc) {
@@ -547,7 +572,7 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
 
     hidden function drawMetrics(dc) {
         var info = Mon.getInfo();
-        var s = iconPx(dc);
+        var s = iconPx();
         var iy = iconCY;
         var vy = valueCY;
 
@@ -596,14 +621,12 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         if (ref == null) {
             return;
         }
-        // drawScaledBitmap is API 4.0; older devices get 16px sources instead
-        // (resources-legacy) and draw them as-is.
-        var scaled = dc has :drawScaledBitmap;
-        var icon = scaled ? s : 16;
-        if (scaled) {
+        // s is 16 for devices without scaled drawing, so both paths center
+        // the icon the same way.
+        if (iconScaleOk) {
             dc.drawScaledBitmap(cx - s / 2, iy - s / 2, s, s, ref);
         } else {
-            dc.drawBitmap(cx - icon / 2, iy - icon / 2, ref);
+            dc.drawBitmap(cx - s / 2, iy - s / 2, ref);
         }
         dc.setColor(gTheme.metricValue, Graphics.COLOR_TRANSPARENT);
         dc.drawText(
@@ -684,6 +707,20 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
     }
 
     hidden function weatherId(kind) {
+        if (!iconScaleOk) {
+            switch (kind) {
+                case 1: return Rez.Drawables.IconMoonSmall;
+                case 2: return Rez.Drawables.IconPartlySmall;
+                case 4: return Rez.Drawables.IconCloudSmall;
+                case 5: return Rez.Drawables.IconRainSmall;
+                case 6: return Rez.Drawables.IconSnowSmall;
+                case 7: return Rez.Drawables.IconStormSmall;
+                case 8: return Rez.Drawables.IconFogSmall;
+                case 9: return Rez.Drawables.IconWindSmall;
+                case 0:
+                default: return Rez.Drawables.IconSunSmall;
+            }
+        }
         switch (kind) {
             case 1: return Rez.Drawables.IconMoon;
             case 2: return Rez.Drawables.IconPartly;

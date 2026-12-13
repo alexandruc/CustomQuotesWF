@@ -1,4 +1,1 @@
 project.manifest = manifest.xml
-fr245.resourcePath = $(fr245.resourcePath);resources-legacy
-fr245m.resourcePath = $(fr245m.resourcePath);resources-legacy
-fr945.resourcePath = $(fr945.resourcePath);resources-legacy

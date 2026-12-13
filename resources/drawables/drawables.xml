@@ -15,4 +15,19 @@
     <bitmap id="IconStorm" filename="icon_storm.png" dithering="none"/>
     <bitmap id="IconFog" filename="icon_fog.png" dithering="none"/>
     <bitmap id="IconWind" filename="icon_wind.png" dithering="none"/>
+
+    <!-- 16px copies used where scaled drawing is unavailable (fr245-class
+         API < 4.0 and devices whose Dc lacks drawScaledBitmap, e.g. fr255s). -->
+    <bitmap id="IconSunriseSmall" filename="small/icon_sunrise_16.png" dithering="none"/>
+    <bitmap id="IconSunsetSmall" filename="small/icon_sunset_16.png" dithering="none"/>
+    <bitmap id="IconShoeSmall" filename="small/icon_shoe_16.png" dithering="none"/>
+    <bitmap id="IconSunSmall" filename="small/icon_sun_16.png" dithering="none"/>
+    <bitmap id="IconMoonSmall" filename="small/icon_moon_16.png" dithering="none"/>
+    <bitmap id="IconPartlySmall" filename="small/icon_partly_16.png" dithering="none"/>
+    <bitmap id="IconCloudSmall" filename="small/icon_cloud_16.png" dithering="none"/>
+    <bitmap id="IconRainSmall" filename="small/icon_rain_16.png" dithering="none"/>
+    <bitmap id="IconSnowSmall" filename="small/icon_snow_16.png" dithering="none"/>
+    <bitmap id="IconStormSmall" filename="small/icon_storm_16.png" dithering="none"/>
+    <bitmap id="IconFogSmall" filename="small/icon_fog_16.png" dithering="none"/>
+    <bitmap id="IconWindSmall" filename="small/icon_wind_16.png" dithering="none"/>
 </drawables>
