@@ -14,10 +14,12 @@ large rotating quote.
   distance, and the original face's battery meter + percentage. The row reuses
   the original face's icon art (`icon_*.png`); five-digit step counts fit.
 - Built-in quotes come from `quotes.txt` (one per line), baked in at build
-  time; quotes set in Garmin Connect (up to 11) replace them. Text is wrapped
-  to 88% of the screen width at a large size; short quotes render on one line,
-  up to three lines are shown (two on compact 240px screens), and longer
-  quotes scroll one line at a time.
+  time; quotes set in Garmin Connect (up to 11) replace them. Quotes are shown
+  in random order (a shuffled deck: each quote once per cycle, never the same
+  one twice in a row, re-shuffled when the list is exhausted). Text is wrapped
+  at a large size and tapered per line to stay inside the round bezel; short
+  quotes render on one line, up to three lines are shown (two on compact 240px
+  screens), and longer quotes scroll one line at a time.
   No author/title lines.
 - Always-on/low power renders only the time (burn-in and battery friendly).
 - Four color themes (Dark, Light, Neon, Solar; MIP 4x4x4 lattice colors),

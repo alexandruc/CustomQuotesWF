@@ -8,6 +8,7 @@ using Toybox.Time.Gregorian;
 using Toybox.ActivityMonitor as Mon;
 using Toybox.Weather;
 using Toybox.Position;
+using Toybox.Math;
 
 // CustomQuotesWF: bold date and HH:MM over a three-group metrics row (weather,
 // steps, battery meter) between two thin rules, then a large centered quote
@@ -25,6 +26,8 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
     hidden var typefaceFaces = null; // face-name fallback list, null = system fonts
     hidden var quotePx = 0;          // sized vector quote font in px (0 = system enum)
     hidden var fontGen = 0;          // invalidates the cached quote layout
+    hidden var fittedGen = -1;       // fontGen the value font was last fitted to
+    hidden var compactPreset = false; // FontStyle "Compact" pins the value font
 
     // The shoe is resident; one weather icon at a time is loaded on change
     // (heap-friendly on old devices).
@@ -65,9 +68,9 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
     hidden var dateY = 0.060;
     hidden var timeY = 0.215;
     hidden var rule1Y = 0.330;
-    hidden var rule2Y = 0.485;
-    hidden var iconY = 0.378;
-    hidden var valueY = 0.438;
+    hidden var rule2Y = 0.525;
+    hidden var iconY = 0.365;
+    hidden var valueY = 0.455;
     hidden const RULE_X0 = 0.09;
     hidden const RULE_X1 = 0.91;
     hidden const COL0 = 0.125;
@@ -75,9 +78,9 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
     hidden const COL2 = 0.625;
     hidden const COL3 = 0.875;
     hidden const ICON_FRAC = 0.062;
-    hidden const VALUE_FRAC = 0.070;
+    hidden const VALUE_FRAC = 0.091;
     hidden const QUOTE_FRAC = 0.088;
-    hidden var quoteTop = 0.52;
+    hidden var quoteTop = 0.548;
     hidden var quoteBot = 0.93;
     hidden var quoteW = 0.88;
     hidden var quoteRows = 3;
@@ -109,10 +112,10 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
             dateY = 0.060;
             timeY = 0.215;
             rule1Y = 0.330;
-            iconY = 0.378;
-            valueY = 0.438;
-            rule2Y = 0.485;
-            quoteTop = 0.52;
+            iconY = 0.365;
+            valueY = 0.455;
+            rule2Y = 0.525;
+            quoteTop = 0.548;
             quoteBot = 0.93;
             quoteW = 0.88;
             quoteRows = 3;
@@ -195,6 +198,7 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
     }
 
     hidden function applySystemPreset(fs) {
+        compactPreset = (fs == 2);
         switch (fs) {
             case 1: // Large text
                 gFontClock = Graphics.FONT_NUMBER_HOT;
@@ -223,7 +227,58 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         // Four two-line groups on a 240px MIP screen leave ~60px per column;
         // a five-digit step count in FONT_SMALL would cross into its
         // neighbours, so compact displays keep the value font one step down.
+        // On full-size screens FONT_MEDIUM no longer fits four columns of
+        // five-digit values, so FONT_SMALL stays the system-font ceiling.
         gFontValue = (height > 0 && height < 300) ? Graphics.FONT_TINY : Graphics.FONT_SMALL;
+    }
+
+    // Keeps "12345", "03:28" and "100%" inside their column on the metrics
+    // row: vector faces step down in size, system faces step down to the
+    // largest preset that fits. Skipped for the user-picked Compact style.
+    hidden function fitValueFont(dc) {
+        if (compactPreset) {
+            return;
+        }
+        var limit = (width * 0.25).toNumber() - 8;
+        var probe = ["12345", "03:28", "100%"];
+        if (typefaceFaces != null) {
+            var vp = (height * VALUE_FRAC).toNumber();
+            var last = null;
+            while (vp > 12) {
+                var f = typefaceAt(vp);
+                if (f == null) {
+                    break;
+                }
+                last = f;
+                if (fitsProbe(dc, probe, f, limit)) {
+                    gFontValue = f;
+                    return;
+                }
+                vp -= 2;
+            }
+            if (last != null) {
+                gFontValue = last;
+            }
+            return;
+        }
+        var presets = [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY];
+        for (var i = 0; i < presets.size(); i++) {
+            if (fitsProbe(dc, probe, presets[i], limit)) {
+                gFontValue = presets[i];
+                return;
+            }
+        }
+        gFontValue = Graphics.FONT_XTINY;
+    }
+
+    hidden function fitsProbe(dc, probe as Lang.Array<Lang.String>, font, limit) {
+        for (var i = 0; i < probe.size(); i++) {
+            var d = dc.getTextDimensions(probe[i], font) as Lang.Array<Lang.Number>;
+            if (d[0] > limit) {
+                return false;
+            }
+        }
+        return true;
     }
 
     hidden function typefaceAt(px) {
@@ -257,6 +312,13 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         updateSun();
 
         View.onUpdate(dc);
+
+        if (fittedGen != fontGen) {
+            // The value size is capped once per font change: a typeface wide
+            // enough to cross the 4-column pitch is stepped down to fit.
+            fitValueFont(dc);
+            fittedGen = fontGen;
+        }
 
         var sleeping = Application.getApp().isSleeping();
         drawTime(dc);
@@ -671,22 +733,22 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
             return;
         }
 
-        var key = phrase + "|" + fontGen + "|" + maxW;
-        var lines;
-        if (key.equals(quoteKey) && quoteLines != null) {
-            lines = quoteLines as Lang.Array<Lang.String>;
-        } else {
-            lines = wrapLines(phrase, gFontQuote, maxW, dc) as Lang.Array<Lang.String>;
-            quoteLines = lines;
-            quoteKey = key;
-        }
-
         var rows = avail / lineH;
         if (rows > quoteRows) {
             rows = quoteRows;
         }
         if (rows < 1) {
             rows = 1;
+        }
+
+        var key = phrase + "|" + fontGen + "|" + maxW + "|" + lineH + "|" + rows;
+        var lines;
+        if (key.equals(quoteKey) && quoteLines != null) {
+            lines = quoteLines as Lang.Array<Lang.String>;
+        } else {
+            lines = wrapQuote(phrase, maxW, top, avail, rows, lineH, dc) as Lang.Array<Lang.String>;
+            quoteLines = lines;
+            quoteKey = key;
         }
 
         var show = lines;
@@ -711,20 +773,82 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         }
     }
 
-    // Greedy word wrap; a word wider than the band is truncated with an ellipsis.
-    hidden function wrapLines(text, font, maxW, dc) {
-        var dims = dc.getTextDimensions(text, font) as Lang.Array<Lang.Number>;
-        if (dims[0] <= maxW) {
+    // Wraps the phrase to the band: each line is capped at the round display's
+    // chord at that row's bottom edge, so text cannot run under the bezel.
+    // The row count decides the block's vertical centering, which decides the
+    // limits, so it iterates to a fixed point (usually one extra pass).
+    hidden function wrapQuote(text, maxW, top, avail, rows, lineH, dc) {
+        var n = rows;
+        var lines = null;
+        var limits = [] as Lang.Array<Lang.Number>;
+        for (var iter = 0; iter < 4; iter++) {
+            var blockTop = top + (avail - n * lineH) / 2;
+            limits = [];
+            for (var i = 0; i < n; i++) {
+                limits.add(chordLimit(blockTop + (i + 1) * lineH - 2, maxW));
+            }
+            lines = wrapLines(text, gFontQuote, limits, dc) as Lang.Array<Lang.String>;
+            if (lines.size() == n) {
+                return lines;
+            }
+            if (lines.size() > rows) {
+                break;
+            }
+            n = lines.size();
+        }
+        // Scrolling (or a non-converging fit): any line can land on the
+        // lowest visible row, so every line is capped at that row's width.
+        var flat = [] as Lang.Array<Lang.Number>;
+        var low = limits[limits.size() - 1];
+        for (var i = 0; i < rows; i++) {
+            flat.add(low);
+        }
+        return wrapLines(text, gFontQuote, flat, dc) as Lang.Array<Lang.String>;
+    }
+
+    // Widest line that stays inside a round display at vertical position y
+    // (measured from the top edge). Rectangular screens use the full band.
+    hidden function chordLimit(y, maxW) {
+        if (width != height) {
+            return maxW;
+        }
+        var r = width / 2;
+        var dy = y - r;
+        if (dy < 0) {
+            dy = -dy;
+        }
+        var lim = 16;
+        if (dy < r - 4) {
+            var half = Math.sqrt((r * r - dy * dy).toFloat()).toNumber();
+            lim = (half - 8) * 2;
+        }
+        if (lim > maxW) {
+            return maxW;
+        }
+        if (lim < 16) {
+            return 16;
+        }
+        return lim;
+    }
+
+    // Greedy word wrap. limits[i] is the width allowed on line i; the last
+    // limit covers any further lines. A word wider than its line is truncated
+    // with an ellipsis.
+    hidden function wrapLines(text, font, limits as Lang.Array<Lang.Number>, dc) {
+        var words = splitWords(text) as Lang.Array<Lang.String>;
+        if (words.size() == 0) {
             return [text];
         }
-        var words = splitWords(text) as Lang.Array<Lang.String>;
         var lines = [] as Lang.Array<Lang.String>;
         var cur = "";
+        var li = 0;
         for (var i = 0; i < words.size(); i++) {
+            var lim = limits[li < limits.size() ? li : limits.size() - 1];
             var cand = cur.length() == 0 ? words[i] : cur + " " + words[i];
             var d = dc.getTextDimensions(cand, font) as Lang.Array<Lang.Number>;
-            if (d[0] > maxW && cur.length() > 0) {
+            if (d[0] > lim && cur.length() > 0) {
                 lines.add(cur);
+                li++;
                 cur = words[i];
             } else {
                 cur = cand;
@@ -734,9 +858,10 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
             lines.add(cur);
         }
         for (var j = 0; j < lines.size(); j++) {
+            var limj = limits[j < limits.size() ? j : limits.size() - 1];
             var dd = dc.getTextDimensions(lines[j], font) as Lang.Array<Lang.Number>;
-            if (dd[0] > maxW) {
-                lines[j] = truncateTo(lines[j], font, maxW, dc);
+            if (dd[0] > limj) {
+                lines[j] = truncateTo(lines[j], font, limj, dc);
             }
         }
         return lines;

@@ -60,9 +60,11 @@ python3 tools/gen-quotes.py   # bake quotes.txt (build.sh/sim.sh do this too)
 - The battery meter is drawn with `Dc` primitives (rounded rect + nub + level
   fill), not a bitmap.
 - The metrics row is four two-line groups (icon above a centered value) at
-  0.125/0.375/0.625/0.875 of the width. On a 240px screen the value font is
-  `FONT_TINY` (16px icons) so a five-digit step count clears its neighbours;
-  verified with "12345". A compact screen also moves the date/time/rules down
+  0.125/0.375/0.625/0.875 of the width. The value font is chosen once per font
+  change in `fitValueFont(dc)`: a vector face steps its size down until
+  "12345", "03:28" and "100%" fit a column, system fonts step down
+  `FONT_SMALL` → `FONT_TINY` → `FONT_XTINY` (the `Compact` style keeps
+  `FONT_XTINY`). A compact screen also moves the date/time/rules down
   (round-edge crop) and caps the quote at two rows inside a narrower band.
 - The sun group shows the next event: sunrise today, sunset after that,
   tomorrow's sunrise once the sun has set (`UpdateSun` may call the ephemeris
@@ -70,8 +72,16 @@ python3 tools/gen-quotes.py   # bake quotes.txt (build.sh/sim.sh do this too)
 - `onEnterSleep`/`onExitSleep` are not perfectly reliable; `updateCadence()`
   recovers the power state from the update stream. All low-power gating goes
   through `Application.getApp().isSleeping()`.
-- The quote wrap result is cached by (phrase, font generation, width); bump
-  `fontGen` when fonts change. Up to three rows show; longer phrases scroll.
+- The quote wrap is bezel-aware: `wrapQuote` caps each line at the round
+  display's chord at that row's bottom edge (`chordLimit`), iterating since the
+  row count sets the block's centering. Up to three rows show; longer phrases
+  scroll one line at a time. The result is cached by (phrase, font generation,
+  width, line height, rows); bump `fontGen` when fonts change.
+- Quotes rotate through a shuffled deck (`Phrases.order`): Fisher-Yates on the
+  indices seeded from `Math.srand`, no repeats within a cycle, and the last
+  quote of one deck never opens the next. `PhraseInterval` still sets the
+  dwell time; the deck advances by elapsed intervals, so a long sleep skips at
+  most one cycle.
 - Built-in quotes live only in `quotes.txt`; `source/PresetQuotes.mc` and the
   settings defaults are gone. Never hand-edit `PresetQuotes.mc` — the build
   regenerates it, and `Phrases` uses it when the Quotes property is unset.
