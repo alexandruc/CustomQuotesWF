@@ -15,5 +15,9 @@ class PresetQuotes {
         "Happiness is not attained by achieving your desires, but by eliminating them",
         "A good traveller has no fixed plans and is not intent on arriving",
         "Never complain, never explain",
+        "Good. More time to get better",
+        "When things are going bad, there is going to be something good from that",
+        "Unexpected problems. Good. We have the opportunity to figure out a solution",
+        "Don't pray for easy lives, pray to be stronger men",
     ];
 }
