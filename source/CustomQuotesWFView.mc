@@ -69,8 +69,10 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
     hidden var timeY = 0.215;
     hidden var rule1Y = 0.330;
     hidden var rule2Y = 0.525;
-    hidden var iconY = 0.365;
-    hidden var valueY = 0.455;
+    // The icon+value pair is centered in the band in onLayout/after each
+    // value-font fit; both are pixel centers.
+    hidden var iconCY = 0;
+    hidden var valueCY = 0;
     hidden const RULE_X0 = 0.09;
     hidden const RULE_X1 = 0.91;
     hidden const COL0 = 0.125;
@@ -100,8 +102,6 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
             dateY = 0.085;
             timeY = 0.215;
             rule1Y = 0.305;
-            iconY = 0.352;
-            valueY = 0.442;
             rule2Y = 0.505;
             // Round 240px edge: a third row at FONT_SMALL would be clipped.
             quoteTop = 0.50;
@@ -112,8 +112,6 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
             dateY = 0.060;
             timeY = 0.215;
             rule1Y = 0.330;
-            iconY = 0.365;
-            valueY = 0.455;
             rule2Y = 0.525;
             quoteTop = 0.548;
             quoteBot = 0.93;
@@ -121,6 +119,7 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
             quoteRows = 3;
         }
         applyFonts();
+        layoutMetrics(dc);
         loadAssets();
     }
 
@@ -236,39 +235,63 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
     // row: vector faces step down in size, system faces step down to the
     // largest preset that fits. Skipped for the user-picked Compact style.
     hidden function fitValueFont(dc) {
-        if (compactPreset) {
-            return;
-        }
-        var limit = (width * 0.25).toNumber() - 8;
-        var probe = ["12345", "03:28", "100%"];
-        if (typefaceFaces != null) {
-            var vp = (height * VALUE_FRAC).toNumber();
-            var last = null;
-            while (vp > 12) {
-                var f = typefaceAt(vp);
-                if (f == null) {
-                    break;
+        if (!compactPreset) {
+            var limit = (width * 0.25).toNumber() - 8;
+            var probe = ["12345", "03:28", "100%"];
+            if (typefaceFaces != null) {
+                var vp = (height * VALUE_FRAC).toNumber();
+                var chosen = null;
+                while (vp > 12) {
+                    var f = typefaceAt(vp);
+                    if (f == null) {
+                        break;
+                    }
+                    chosen = f;
+                    if (fitsProbe(dc, probe, f, limit)) {
+                        break;
+                    }
+                    vp -= 2;
                 }
-                last = f;
-                if (fitsProbe(dc, probe, f, limit)) {
-                    gFontValue = f;
-                    return;
+                if (chosen != null) {
+                    gFontValue = chosen;
                 }
-                vp -= 2;
-            }
-            if (last != null) {
-                gFontValue = last;
-            }
-            return;
-        }
-        var presets = [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY];
-        for (var i = 0; i < presets.size(); i++) {
-            if (fitsProbe(dc, probe, presets[i], limit)) {
-                gFontValue = presets[i];
-                return;
+            } else {
+                var presets = [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY];
+                var chosenFont = Graphics.FONT_XTINY;
+                for (var i = 0; i < presets.size(); i++) {
+                    if (fitsProbe(dc, probe, presets[i], limit)) {
+                        chosenFont = presets[i];
+                        break;
+                    }
+                }
+                gFontValue = chosenFont;
             }
         }
-        gFontValue = Graphics.FONT_XTINY;
+        // The fitted value size changes the pair's height; re-center it.
+        layoutMetrics(dc);
+    }
+
+    // Centers the icon+value pair between the rules: a fixed gap between the
+    // two, equal margins above and below, so neither hugs a rule.
+    hidden function layoutMetrics(dc) {
+        var s = iconPx(dc);
+        var lh = (dc.getTextDimensions("Ag", gFontValue) as Lang.Array<Lang.Number>)[1];
+        var bandTop = height * rule1Y;
+        var bandBot = height * rule2Y;
+        var gap = height * 0.007;
+        var top = bandTop + (bandBot - bandTop - (s + gap + lh)) / 2;
+        iconCY = (top + s / 2).toNumber();
+        valueCY = (top + s + gap + lh / 2).toNumber();
+    }
+
+    // Row icon edge: vector devices scale the 72px art, pre-API-4 devices
+    // draw the 16px legacy copies at their native size.
+    hidden function iconPx(dc) {
+        if (!(dc has :drawScaledBitmap)) {
+            return 16;
+        }
+        var s = (height * ICON_FRAC).toNumber();
+        return s < 10 ? 10 : s;
     }
 
     hidden function fitsProbe(dc, probe as Lang.Array<Lang.String>, font, limit) {
@@ -524,12 +547,9 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
 
     hidden function drawMetrics(dc) {
         var info = Mon.getInfo();
-        var s = (height * ICON_FRAC).toNumber();
-        if (s < 10) {
-            s = 10;
-        }
-        var iy = (height * iconY).toNumber();
-        var vy = (height * valueY).toNumber();
+        var s = iconPx(dc);
+        var iy = iconCY;
+        var vy = valueCY;
 
         var steps = "--";
         if (distanceUnit == 0) {

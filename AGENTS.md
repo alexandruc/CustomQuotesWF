@@ -64,8 +64,10 @@ python3 tools/gen-quotes.py   # bake quotes.txt (build.sh/sim.sh do this too)
   change in `fitValueFont(dc)`: a vector face steps its size down until
   "12345", "03:28" and "100%" fit a column, system fonts step down
   `FONT_SMALL` → `FONT_TINY` → `FONT_XTINY` (the `Compact` style keeps
-  `FONT_XTINY`). A compact screen also moves the date/time/rules down
-  (round-edge crop) and caps the quote at two rows inside a narrower band.
+  `FONT_XTINY`). `layoutMetrics(dc)` then centers the icon+value pair in the
+  band with equal margins and a fixed gap, using the fitted value's line
+  height. A compact screen also moves the date/time/rules down (round-edge
+  crop) and caps the quote at two rows inside a narrower band.
 - The sun group shows the next event: sunrise today, sunset after that,
   tomorrow's sunrise once the sun has set (`UpdateSun` may call the ephemeris
   for `now + 1 day` once per 15 minutes).
