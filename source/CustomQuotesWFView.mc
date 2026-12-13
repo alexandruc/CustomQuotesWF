@@ -8,12 +8,11 @@ using Toybox.Time.Gregorian;
 using Toybox.ActivityMonitor as Mon;
 using Toybox.Weather;
 using Toybox.Position;
-using Toybox.Math;
 
-// Stoic layout: a 24-hour chapter ring with a status arc on the upper right,
-// the date and HH:MM, a three-group metrics row between two thin rules, and a
-// centered quote. The reference design's author/title lines are intentionally
-// omitted. Low power shows only the time (burn-in/battery).
+// CustomQuotesWF: bold date and HH:MM over a three-group metrics row (weather,
+// steps, battery meter) between two thin rules, then a large centered quote
+// wrapped to the screen width. The original face's icons are reused for the
+// row. Low power shows only the time (burn-in/battery).
 class CustomQuotesWFView extends WatchUi.WatchFace {
 
     hidden var width = 0;
@@ -27,22 +26,11 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
     hidden var quotePx = 0;          // sized vector quote font in px (0 = system enum)
     hidden var fontGen = 0;          // invalidates the cached quote layout
 
-    // Bitmap assets; the white/black pair is chosen by the theme background.
-    hidden var ringRef = null;
-    hidden var labelsRef = null;
+    // The shoe is resident; one weather icon at a time is loaded on change
+    // (heap-friendly on old devices).
     hidden var stepsRef = null;
-    hidden var boltRef = null;
-
-    // One weather icon at a time, loaded on change (heap-friendly on old devices).
     hidden var weatherRef = null;
     hidden var weatherKindCached = -1;
-    // Full chapter ring needs the API 4.0 graphics pool; older devices use the
-    // native simplified ring instead.
-    hidden var richAssets = true;
-
-    // Ring + status arc pre-scaled once into the graphics pool (null = fallback
-    // to per-frame drawScaledBitmap).
-    hidden var backdrop = null;
 
     hidden var quoteLines as Lang.Array<Lang.String>? = null;
     hidden var quoteKey = "";
@@ -67,20 +55,21 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
     ];
 
     // Layout, as fractions of the screen size.
-    hidden const DATE_Y = 0.135;
-    hidden const TIME_Y = 0.292;
-    hidden const RULE1_Y = 0.387;
-    hidden const RULE2_Y = 0.471;
-    hidden const ROW_Y = 0.424;
-    hidden const RULE_X0 = 0.13;
-    hidden const RULE_X1 = 0.87;
+    hidden const DATE_Y = 0.075;
+    hidden const TIME_Y = 0.235;
+    hidden const RULE1_Y = 0.360;
+    hidden const RULE2_Y = 0.478;
+    hidden const ROW_Y = 0.419;
+    hidden const RULE_X0 = 0.09;
+    hidden const RULE_X1 = 0.91;
     hidden const COL0 = 0.25;
     hidden const COL1 = 0.50;
     hidden const COL2 = 0.75;
-    hidden const ICON_FRAC = 0.055;
-    hidden const QUOTE_TOP = 0.50;
-    hidden const QUOTE_BOT = 0.73;
-    hidden const QUOTE_W = 0.74;
+    hidden const ICON_FRAC = 0.10;
+    hidden const QUOTE_TOP = 0.52;
+    hidden const QUOTE_BOT = 0.93;
+    hidden const QUOTE_W = 0.88;
+    hidden const QUOTE_ROWS = 3;
     hidden const QUOTE_SCROLL_SECS = 4;
 
     function initialize() {
@@ -91,10 +80,8 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         setLayout(Rez.Layouts.WatchFace(dc));
         width = dc.getWidth();
         height = dc.getHeight();
-        richAssets = (Toybox.Graphics has :createBufferedBitmap) && (dc has :drawScaledBitmap);
         applyFonts();
         loadAssets();
-        rebuildBackdrop();
     }
 
     function onShow() {
@@ -126,7 +113,6 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         applyFonts();
         if (width > 0) {
             loadAssets();
-            rebuildBackdrop();
         }
     }
 
@@ -150,15 +136,18 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         typefaceFaces = null;
         quotePx = 0;
         var ft = Application.getApp().overrideNumber("FontType", Props.getNumber("FontType", 3));
+        // height is not set until onLayout(); this method also runs from
+        // getInitialView via onSettingsChanged, so guard the layout-dependent
+        // vector-font path (it is applied again from onLayout/onShow).
         if (ft > 0 && ft < TYPE_FACES.size() && height != null && height > 0) {
             typefaceFaces = TYPE_FACES[ft];
-            var clockFont = typefaceAt((height * 0.26).toNumber());
+            var clockFont = typefaceAt((height * 0.27).toNumber());
             if (clockFont != null) {
                 gFontClock = clockFont;
-                gFontDate = typefaceAt((height * 0.065).toNumber());
-                quotePx = (height * 0.052).toNumber();
+                gFontDate = typefaceAt((height * 0.070).toNumber());
+                quotePx = (height * 0.075).toNumber();
                 gFontQuote = typefaceAt(quotePx);
-                gFontValue = typefaceAt((height * 0.052).toNumber());
+                gFontValue = typefaceAt((height * 0.066).toNumber());
             } else {
                 typefaceFaces = null;
                 quotePx = 0;
@@ -213,60 +202,11 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         }
     }
 
-    // White assets on dark themes, black assets on the light theme. Only the
-    // three icons the row needs are resident; the weather icon swaps on change.
+    // The three row icons are resident (one weather icon swaps on change).
     hidden function loadAssets() {
-        ringRef = null;
-        labelsRef = null;
         weatherRef = null;
         weatherKindCached = -1;
-        if (gTheme.background == 0xFFFFFF) {
-            stepsRef = WatchUi.loadResource(Rez.Drawables.IconStepsB);
-            boltRef = WatchUi.loadResource(Rez.Drawables.IconBoltB);
-            if (richAssets) {
-                ringRef = WatchUi.loadResource(Rez.Drawables.RingBlack);
-                labelsRef = WatchUi.loadResource(Rez.Drawables.ArcLabels);
-            }
-        } else {
-            stepsRef = WatchUi.loadResource(Rez.Drawables.IconStepsW);
-            boltRef = WatchUi.loadResource(Rez.Drawables.IconBoltW);
-            if (richAssets) {
-                ringRef = WatchUi.loadResource(Rez.Drawables.RingWhite);
-                labelsRef = WatchUi.loadResource(Rez.Drawables.ArcLabels);
-            }
-        }
-    }
-
-    // BufferedBitmapReference on API 4.0+; the direct constructor on older
-    // devices (which have no createBufferedBitmap).
-    hidden function allocBuffer() {
-        var opts = {:width => width, :height => height};
-        if (Toybox.Graphics has :createBufferedBitmap) {
-            return Graphics.createBufferedBitmap(opts).get();
-        }
-        return new Graphics.BufferedBitmap(opts);
-    }
-
-    // Bake the chapter ring and status arc into one screen-sized buffer: one
-    // textured blit per frame instead of scaling a 1024px PNG.
-    hidden function rebuildBackdrop() {
-        backdrop = null;
-        if (width <= 0 || height <= 0 || ringRef == null) {
-            return;
-        }
-        try {
-            var buf = allocBuffer();
-            var d = buf.getDc();
-            d.setColor(gTheme.background, gTheme.background);
-            d.clear();
-            d.drawScaledBitmap(0, 0, width, height, ringRef);
-            if (labelsRef != null) {
-                d.drawScaledBitmap(0, 0, width, height, labelsRef);
-            }
-            backdrop = buf;
-        } catch (e) {
-            backdrop = null;
-        }
+        stepsRef = WatchUi.loadResource(Rez.Drawables.IconShoe);
     }
 
     function onUpdate(dc) {
@@ -277,13 +217,6 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         View.onUpdate(dc);
 
         var sleeping = Application.getApp().isSleeping();
-        if (!sleeping) {
-            if (richAssets) {
-                drawBackdrop(dc);
-            } else {
-                drawSimpleRing(dc);
-            }
-        }
         drawTime(dc);
         if (sleeping) {
             return;
@@ -333,51 +266,6 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
             }
         }
         lastFrame = now;
-    }
-
-    hidden function drawBackdrop(dc) {
-        if (backdrop != null) {
-            dc.drawBitmap(0, 0, backdrop);
-            return;
-        }
-        if (ringRef != null) {
-            dc.drawScaledBitmap(0, 0, width, height, ringRef);
-        }
-        if (labelsRef != null) {
-            dc.drawScaledBitmap(0, 0, width, height, labelsRef);
-        }
-    }
-
-    // Simplified chapter ring for devices without the graphics pool: upright
-    // numerals and odd-hour dots drawn with the small system font.
-    hidden function drawSimpleRing(dc) {
-        var cx = width / 2;
-        var cy = height / 2;
-        var r = (width * 0.44).toNumber();
-        var font = Graphics.FONT_XTINY;
-        dc.setColor(gTheme.metricValue, Graphics.COLOR_TRANSPARENT);
-        for (var h = 0; h < 24; h += 2) {
-            if (h == 2) {
-                continue;
-            }
-            var a = h * 15.0 * Math.PI / 180.0;
-            var label = (h == 0 ? 24 : h).format("%02d");
-            dc.drawText(
-                cx + r * Math.sin(a),
-                cy - r * Math.cos(a),
-                font,
-                label,
-                Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
-            );
-        }
-        for (var odd = 1; odd < 24; odd += 2) {
-            var deg = odd * 15;
-            if (deg > 0 && deg < 60) {
-                continue;
-            }
-            var b = deg * Math.PI / 180.0;
-            dc.fillCircle(cx + (r + 3) * Math.sin(b), cy - (r + 3) * Math.cos(b), 1);
-        }
     }
 
     hidden function drawTime(dc) {
@@ -471,7 +359,7 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         }
     }
 
-    // Sunrise/sunset only decide whether the weather icon is a moon or a sun;
+    // Sunrise/sunset only decide whether the clear-sky icon is a moon or a sun;
     // recomputing the ephemeris every frame would be wasteful.
     hidden function updateSun() {
         var now = Time.now();
@@ -512,7 +400,7 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
             s = 10;
         }
         var y = (height * ROW_Y).toNumber();
-        var gap = (width * 0.010).toNumber();
+        var gap = (width * 0.012).toNumber();
 
         var steps = "--";
         if (distanceUnit == 0) {
@@ -526,12 +414,10 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
             }
             steps = km.format("%.1f");
         }
-        var level = System.getSystemStats().battery.toNumber();
-        var battery = level.format("%d") + "%";
 
         drawGroup(dc, weatherIconRef(), weatherTemp, (width * COL0).toNumber(), y, s, gap);
         drawGroup(dc, stepsRef, steps, (width * COL1).toNumber(), y, s, gap);
-        drawGroup(dc, boltRef, battery, (width * COL2).toNumber(), y, s, gap);
+        drawBattery(dc, (width * COL2).toNumber(), y, s, gap);
     }
 
     // Icon + value on one line, the pair centered on the column.
@@ -539,10 +425,10 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         if (ref == null) {
             return;
         }
-        // drawScaledBitmap is API 4.0; older devices get 16px sources instead
+        // drawScaledBitmap is API 4.0; older devices get 24px sources instead
         // (resources-legacy) and draw them as-is.
         var scaled = dc has :drawScaledBitmap;
-        var icon = scaled ? s : 16;
+        var icon = scaled ? s : 24;
         var tw = dc.getTextWidthInPixels(text, gFontValue);
         var total = icon + gap + tw;
         var x = cx - total / 2;
@@ -556,7 +442,52 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         }
         dc.setColor(gTheme.metricValue, Graphics.COLOR_TRANSPARENT);
         dc.drawText(
-            x + s + gap,
+            x + icon + gap,
+            y,
+            gFontValue,
+            text,
+            Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER
+        );
+    }
+
+    // The original face's battery meter: outline + nub, level fill, and the
+    // percentage beside it.
+    hidden function drawBattery(dc, cx, y, s, gap) {
+        var level = System.getSystemStats().battery.toNumber();
+        var color = gTheme.metricValue;
+        if (level <= 10) {
+            color = 0xFF0000;
+        } else if (level <= 25) {
+            color = 0xFFAA00;
+        }
+        var mh = (s * 0.62).toNumber();
+        if (mh < 8) {
+            mh = 8;
+        }
+        var mw = (mh * 1.9).toNumber();
+        var text = level.format("%d") + "%";
+        var tw = dc.getTextWidthInPixels(text, gFontValue);
+        var total = mw + gap + tw;
+        var x = cx - total / 2;
+        if (x < 2) {
+            x = 2;
+        }
+        var top = y - mh / 2;
+        var body = mw - 3; // 3px nub on the right
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawRoundedRectangle(x, top, body, mh, 2);
+        dc.fillRoundedRectangle(x + body, top + mh / 4, 3, mh / 2, 1);
+        var iw = body - 4;
+        var ih = mh - 4;
+        if (iw > 0 && ih > 0) {
+            var fw = (iw * level / 100.0).toNumber();
+            if (fw > 0) {
+                dc.fillRectangle(x + 2, top + 2, fw, ih);
+            }
+        }
+        dc.setColor(gTheme.metricValue, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(
+            x + mw + gap,
             y,
             gFontValue,
             text,
@@ -574,19 +505,17 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
     }
 
     hidden function weatherId(kind) {
-        var light = gTheme.background == 0xFFFFFF;
         switch (kind) {
-            case 1: return light ? Rez.Drawables.WxMoonB : Rez.Drawables.WxMoonW;
-            case 2: return light ? Rez.Drawables.WxPartlyDayB : Rez.Drawables.WxPartlyDayW;
-            case 3: return light ? Rez.Drawables.WxPartlyNightB : Rez.Drawables.WxPartlyNightW;
-            case 4: return light ? Rez.Drawables.WxCloudB : Rez.Drawables.WxCloudW;
-            case 5: return light ? Rez.Drawables.WxRainB : Rez.Drawables.WxRainW;
-            case 6: return light ? Rez.Drawables.WxSnowB : Rez.Drawables.WxSnowW;
-            case 7: return light ? Rez.Drawables.WxStormB : Rez.Drawables.WxStormW;
-            case 8: return light ? Rez.Drawables.WxFogB : Rez.Drawables.WxFogW;
-            case 9: return light ? Rez.Drawables.WxWindB : Rez.Drawables.WxWindW;
+            case 1: return Rez.Drawables.IconMoon;
+            case 2: return Rez.Drawables.IconPartly;
+            case 4: return Rez.Drawables.IconCloud;
+            case 5: return Rez.Drawables.IconRain;
+            case 6: return Rez.Drawables.IconSnow;
+            case 7: return Rez.Drawables.IconStorm;
+            case 8: return Rez.Drawables.IconFog;
+            case 9: return Rez.Drawables.IconWind;
             case 0:
-            default: return light ? Rez.Drawables.WxSunB : Rez.Drawables.WxSunW;
+            default: return Rez.Drawables.IconSun;
         }
     }
 
@@ -601,7 +530,7 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         }
         if (cond == Weather.CONDITION_PARTLY_CLOUDY || cond == Weather.CONDITION_MOSTLY_CLOUDY ||
             cond == Weather.CONDITION_THIN_CLOUDS) {
-            return night ? 3 : 2;
+            return 2;
         }
         if (cond == Weather.CONDITION_THUNDERSTORMS || cond == Weather.CONDITION_SCATTERED_THUNDERSTORMS ||
             cond == Weather.CONDITION_CHANCE_OF_THUNDERSTORMS || cond == Weather.CONDITION_SQUALL) {
@@ -643,6 +572,8 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         return false;
     }
 
+    // Up to QUOTE_ROWS lines of the wrapped phrase; longer phrases scroll one
+    // line at a time.
     hidden function drawQuote(dc) {
         var phrase = gPhrases.getPhrase();
         if (phrase.length() == 0) {
@@ -667,12 +598,12 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
             quoteKey = key;
         }
 
-        var rows = 1;
-        if (lineH * 2 <= avail) {
-            rows = 2;
+        var rows = avail / lineH;
+        if (rows > QUOTE_ROWS) {
+            rows = QUOTE_ROWS;
         }
-        if (lineH * 3 <= avail) {
-            rows = 3;
+        if (rows < 1) {
+            rows = 1;
         }
 
         var show = lines;

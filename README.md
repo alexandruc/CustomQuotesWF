@@ -1,29 +1,28 @@
 # CustomQuotesWF
 
 A Garmin Connect IQ watch face in Monkey C, inspired by
-[RunnerAttitude](https://github.com/jchabsi/RunnerAttitude), with a Stoic-style
-layout: a 24-hour chapter ring, a status arc, date + time, a metrics row and a
-rotating quote.
+[RunnerAttitude](https://github.com/jchabsi/RunnerAttitude): an all-caps date,
+a large `HH:MM` clock, a three-group metrics row between two thin rules, and a
+large rotating quote.
 
 ## Features
 
-- Stoic layout: 24-hour chapter ring (numerals every 2 h, rotated with the
-  dial) and a red/cyan status arc on the upper right (`NO-FLY TIME · ALT TZ`).
 - All-caps date (weekday format by default) and a large `HH:MM` clock
   (respects the 12/24 h setting).
 - Metrics row between two thin rules: weather icon + temperature, steps or
-  distance, battery percentage.
-- Up to 11 custom quotes; short quotes render on one line, longer ones wrap
-  to three centered lines, and longer-than-three-line quotes scroll one line
-  at a time. No author/title lines.
+  distance, and the original face's battery meter + percentage. The row reuses
+  the original face's icon art (`icon_*.png`).
+- Up to 11 custom quotes, wrapped to 88% of the screen width at a large size;
+  short quotes render on one line, up to three lines are shown, and
+  longer-than-three-line quotes scroll one line at a time. No author/title
+  lines.
 - Always-on/low power renders only the time (burn-in and battery friendly).
 - Four color themes (Dark, Light, Neon, Solar; MIP 4x4x4 lattice colors),
   time/date color override, font style preset and vector font type
-  (Roboto / Condensed / Condensed Bold / Italic). The Light theme switches the
-  ring and icons to their black variants.
-- Responsive: API 4+ devices use the full 1024px ring/status asset baked once
-  into the graphics pool; pre-API-4 devices (fr245/fr245m/fr945) draw a native
-  simplified ring and use 16px icon variants from `resources-legacy/`.
+  (Roboto / Condensed / Condensed Bold / Italic).
+- Responsive: API 4+ devices scale the 72px icons to the row height; pre-API-4
+  devices (fr245/fr245m/fr945) use 24px copies from `resources-legacy/` and a
+  vector-font-free layout.
 
 ## Settings
 
@@ -40,16 +39,10 @@ time/date color. See `resources/settings/`.
 
 ## Assets
 
-The chapter ring, status arc and metric icons are generated, not hand-drawn:
-
-```bash
-swift tools/gen-assets.swift
-```
-
-This writes `resources/drawables/` (1024px ring/arc and 24px icons) and
-`resources-legacy/` (16px icons for pre-API-4 devices). It needs
-`tools/fonts/RobotoCondensed[wght].ttf` (Roboto Condensed, SIL OFL; the
-license is next to it) and runs from the project root.
+Row icons are the face's original 72px PNGs in `resources/drawables/`;
+`resources-legacy/` holds 24px copies used by pre-API-4 devices. The battery
+meter is drawn (outline, nub, level fill), not a bitmap. Everything else is
+drawn with the `Dc` API, so there are no generated assets to rebuild.
 
 ## Build
 

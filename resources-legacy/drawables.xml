@@ -1,30 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 16px icon variants for pre-API-4 devices (no drawScaledBitmap, tiny heap).
+<!-- 24px copies of the row icons for pre-API-4 devices (no drawScaledBitmap).
      Same resource ids as resources/drawables; this path is appended for
      fr245/fr245m/fr945 in monkey.jungle. -->
 <drawables>
-    <bitmap id="IconStepsW" filename="steps_w_16.png" dithering="none"/>
-    <bitmap id="IconStepsB" filename="steps_b_16.png" dithering="none"/>
-    <bitmap id="IconBoltW" filename="bolt_w_16.png" dithering="none"/>
-    <bitmap id="IconBoltB" filename="bolt_b_16.png" dithering="none"/>
-    <bitmap id="WxSunW" filename="wx_sun_w_16.png" dithering="none"/>
-    <bitmap id="WxSunB" filename="wx_sun_b_16.png" dithering="none"/>
-    <bitmap id="WxMoonW" filename="wx_moon_w_16.png" dithering="none"/>
-    <bitmap id="WxMoonB" filename="wx_moon_b_16.png" dithering="none"/>
-    <bitmap id="WxCloudW" filename="wx_cloud_w_16.png" dithering="none"/>
-    <bitmap id="WxCloudB" filename="wx_cloud_b_16.png" dithering="none"/>
-    <bitmap id="WxRainW" filename="wx_rain_w_16.png" dithering="none"/>
-    <bitmap id="WxRainB" filename="wx_rain_b_16.png" dithering="none"/>
-    <bitmap id="WxSnowW" filename="wx_snow_w_16.png" dithering="none"/>
-    <bitmap id="WxSnowB" filename="wx_snow_b_16.png" dithering="none"/>
-    <bitmap id="WxStormW" filename="wx_storm_w_16.png" dithering="none"/>
-    <bitmap id="WxStormB" filename="wx_storm_b_16.png" dithering="none"/>
-    <bitmap id="WxFogW" filename="wx_fog_w_16.png" dithering="none"/>
-    <bitmap id="WxFogB" filename="wx_fog_b_16.png" dithering="none"/>
-    <bitmap id="WxWindW" filename="wx_wind_w_16.png" dithering="none"/>
-    <bitmap id="WxWindB" filename="wx_wind_b_16.png" dithering="none"/>
-    <bitmap id="WxPartlyDayW" filename="wx_partly_day_w_16.png" dithering="none"/>
-    <bitmap id="WxPartlyDayB" filename="wx_partly_day_b_16.png" dithering="none"/>
-    <bitmap id="WxPartlyNightW" filename="wx_partly_night_w_16.png" dithering="none"/>
-    <bitmap id="WxPartlyNightB" filename="wx_partly_night_b_16.png" dithering="none"/>
+    <bitmap id="IconShoe" filename="icon_shoe_24.png" dithering="none"/>
+    <bitmap id="IconSun" filename="icon_sun_24.png" dithering="none"/>
+    <bitmap id="IconMoon" filename="icon_moon_24.png" dithering="none"/>
+    <bitmap id="IconPartly" filename="icon_partly_24.png" dithering="none"/>
+    <bitmap id="IconCloud" filename="icon_cloud_24.png" dithering="none"/>
+    <bitmap id="IconRain" filename="icon_rain_24.png" dithering="none"/>
+    <bitmap id="IconSnow" filename="icon_snow_24.png" dithering="none"/>
+    <bitmap id="IconStorm" filename="icon_storm_24.png" dithering="none"/>
+    <bitmap id="IconFog" filename="icon_fog_24.png" dithering="none"/>
+    <bitmap id="IconWind" filename="icon_wind_24.png" dithering="none"/>
 </drawables>
