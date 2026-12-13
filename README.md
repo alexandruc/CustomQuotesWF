@@ -83,6 +83,11 @@ Row icons are the face's original 72 px PNGs in `resources/drawables/`; the
 meter is drawn (outline, nub, level fill), not a bitmap. Everything else is
 drawn with the `Dc` API, so there are no generated assets to rebuild.
 
+The launcher icon is authored once at 512 px in `art/launcher_icon_master.png`;
+`tools/gen-icons.py` derives the native-size copies in `resources-launcher/`
+(40/54/60/65/70 px), which `monkey.jungle` appends per device so no build
+scales it.
+
 ## Build
 
 Requires the Connect IQ SDK (9.1.0) and the developer key at `../developer_key`.
@@ -95,7 +100,11 @@ stores them under `~/.Garmin/ConnectIQ/Devices`; on macOS link or copy them into
 ```bash
 ./build.sh            # bin/CustomQuotesWF.prg for fr970 (default)
 ./build.sh fr965      # another device
-./build.sh package    # bin/CustomQuotesWF.iq for all products in manifest.xml
+./build.sh package    # release bin/CustomQuotesWF.iq for all products (-r)
 ./sim.sh fr970        # build, run in the simulator, save a window screenshot
 monkeydo bin/CustomQuotesWF.prg fr970   # reload the current build in the sim
 ```
+
+Store releases are documented step by step in [docs/PUBLISHING.md](docs/PUBLISHING.md):
+release build, listing fields and assets, privacy policy text, beta testing and
+the update flow.

@@ -3,7 +3,7 @@
 # Usage:
 #   ./build.sh            # build bin/CustomQuotesWF.prg for fr970 (default device)
 #   ./build.sh fr965      # build for another installed device
-#   ./build.sh package    # build release bin/CustomQuotesWF.iq for all manifest products
+#   ./build.sh package    # build release bin/CustomQuotesWF.iq (-r) for all manifest products
 
 set -e
 
@@ -33,7 +33,9 @@ python3 tools/gen-quotes.py
 
 if [ "$1" = "package" ]; then
     echo "Packaging CustomQuotesWF.iq for all manifest products..."
-    "$MONKEYC" -w --package-app -y "$KEY" -f monkey.jungle -o bin/CustomQuotesWF.iq
+    # -r strips debug info / optimizes: the .iq uploaded to the store is a
+    # release build; keep -w so release-only warnings stay visible.
+    "$MONKEYC" -w -r --package-app -y "$KEY" -f monkey.jungle -o bin/CustomQuotesWF.iq
     echo "Output: bin/CustomQuotesWF.iq"
 else
     DEVICE="${1:-fr970}"
