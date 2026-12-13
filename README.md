@@ -11,8 +11,8 @@ large rotating quote.
 |---|---|---|---|
 | ![Light theme](screenshots/face_fr970_light.png) | ![Neon theme](screenshots/face_fr970_neon.png) | ![Solar theme](screenshots/face_fr970_solar.png) | ![fr245](screenshots/face_fr245.png) |
 
-Screenshots are simulator captures: 454×454 on the fr970, 240×240 on the
-fr245. All were taken from the current build (`./sim.sh <device>`).
+Screenshots are simulator captures, cropped to the watch face: 454×454 on the
+fr970, 240×240 on the fr245, all from the current build (`./sim.sh <device>`).
 
 ## Features
 
@@ -33,7 +33,7 @@ fr245. All were taken from the current build (`./sim.sh <device>`).
   Text wraps to the screen width at a large size, tapers each line to stay
   inside the round bezel, shows up to three lines (two on 240 px screens), and
   scrolls one line at a time for longer quotes. Font sizes scale with the
-  display, and every font type gets the same bumped-up quote size.
+  display, and the quote size applies to every font type.
   No author/title lines.
 - Always-on/low power renders only the time (burn-in and battery friendly).
 - Four color themes (Dark, Light, Neon, Solar; MIP 4x4x4 lattice colors),
