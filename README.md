@@ -29,6 +29,9 @@ fr970, 240×240 on the fr245, all from the current build (`./sim.sh <device>`).
   (`Icon*Small`) at native size; the capability is probed once at layout.
 - Built-in quotes come from `quotes.txt` (one per line), baked in at build
   time; a `Quotes` list set in Garmin Connect (up to 11 entries) replaces them.
+  That list is editable only for store/beta installs — Garmin Connect builds
+  the settings form from the store listing, so a sideloaded `.prg` reads just
+  its baked defaults.
   Quotes appear in **random order**: a shuffled deck shows every quote once per
   cycle, never repeats one across a shuffle, and reshuffles when exhausted.
   Text wraps to the screen width at a large size, tapers each line to stay
@@ -57,7 +60,9 @@ via `Application.WatchFaceConfig`. Choices preview live and are mirrored into
 the app properties on Apply, so Garmin Connect and the watch share one source
 of truth. Cancel discards the preview.
 
-Garmin Connect settings (`resources/settings/`):
+Garmin Connect settings (`resources/settings/`). These require a store/beta
+install: Garmin Connect generates the form from the app listing, so a
+sideloaded build has no settings UI and uses the values baked at build time.
 
 | Setting | Values |
 |---|---|
