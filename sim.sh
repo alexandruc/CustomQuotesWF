@@ -19,7 +19,10 @@ echo "Building for $DEVICE..."
 
 pkill -f "MonkeyDoDeux" 2>/dev/null || true
 pkill -f "monkeydo" 2>/dev/null || true
-osascript -e 'tell application "simulator" to quit' 2>/dev/null || true
+# The app's AppleScript name is not "simulator", so quit never matched and a
+# stale simulator (with cached properties/config) survived every run. Kill the
+# binary instead so each build starts clean.
+pkill -f 'ConnectIQ\.app/Contents/MacOS/simulator' 2>/dev/null || true
 sleep 1
 
 echo "Launching simulator..."

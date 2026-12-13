@@ -2,32 +2,43 @@
 
 A Garmin Connect IQ watch face in Monkey C, inspired by
 [RunnerAttitude](https://github.com/jchabsi/RunnerAttitude): an all-caps date,
-a large `HH:MM` clock, a three-group metrics row between two thin rules, and a
+a large `HH:MM` clock, a four-group metrics band between two thin rules, and a
 large rotating quote.
+
+![CustomQuotesWF on a Forerunner 970](screenshots/face_fr970_dark.png)
+
+| Light | Neon | Solar | Forerunner 245 (240 px) |
+|---|---|---|---|
+| ![Light theme](screenshots/face_fr970_light.png) | ![Neon theme](screenshots/face_fr970_neon.png) | ![Solar theme](screenshots/face_fr970_solar.png) | ![fr245](screenshots/face_fr245.png) |
+
+Screenshots are simulator captures: 454×454 on the fr970, 240×240 on the
+fr245. All were taken from the current build (`./sim.sh <device>`).
 
 ## Features
 
-- All-caps date (weekday format by default) and a large `HH:MM` clock
-  (respects the 12/24 h setting).
-- Metrics row between two thin rules: four two-line groups (icon above the
-  value) — weather + temperature, the next sunrise/sunset time, steps or
-  distance, and the original face's battery meter + percentage. The row reuses
-  the original face's icon art (`icon_*.png`); five-digit step counts fit.
+- All-caps date (four formats, optional leading zero) and a large `HH:MM`
+  clock (respects the 12/24 h setting).
+- Metrics band between two thin rules: four groups, each with the icon centered
+  above its value — current weather icon + temperature, the **next**
+  sunrise/sunset time, steps or distance, and a battery meter + percentage.
+  Icons and values are centered as a pair in the band; five-digit step counts
+  are fit by stepping the value font down so columns never overlap.
+- The row reuses the original face's 72 px icon art (`icon_*.png`), scaled to
+  the band. Pre-API-4 devices (fr245/fr245m/fr945) use the 16 px copies in
+  `resources-legacy/` at native size.
 - Built-in quotes come from `quotes.txt` (one per line), baked in at build
-  time; quotes set in Garmin Connect (up to 11) replace them. Quotes are shown
-  in random order (a shuffled deck: each quote once per cycle, never the same
-  one twice in a row, re-shuffled when the list is exhausted). Text is wrapped
-  at a large size and tapered per line to stay inside the round bezel; short
-  quotes render on one line, up to three lines are shown (two on compact 240px
-  screens), and longer quotes scroll one line at a time.
+  time; a `Quotes` list set in Garmin Connect (up to 11 entries) replaces them.
+  Quotes appear in **random order**: a shuffled deck shows every quote once per
+  cycle, never repeats one across a shuffle, and reshuffles when exhausted.
+  Text wraps to the screen width at a large size, tapers each line to stay
+  inside the round bezel, shows up to three lines (two on 240 px screens), and
+  scrolls one line at a time for longer quotes. Font sizes scale with the
+  display, and every font type gets the same bumped-up quote size.
   No author/title lines.
 - Always-on/low power renders only the time (burn-in and battery friendly).
 - Four color themes (Dark, Light, Neon, Solar; MIP 4x4x4 lattice colors),
   time/date color override, font style preset and vector font type
-  (Roboto / Condensed / Condensed Bold / Italic).
-- Responsive: API 4+ devices scale the 72px icons to the row height; pre-API-4
-  devices (fr245/fr245m/fr945) use 16px copies from `resources-legacy/` and a
-  vector-font-free layout.
+  (System, Roboto, Condensed, Condensed Bold, Italic).
 
 ## Adding quotes
 
@@ -39,20 +50,30 @@ generated file.
 ## Settings
 
 On the watch itself (System 5.1+, e.g. fr970), selecting the face shows a
-**Customize** entry: `resources/configs/watchface.xml` exposes style presets
-(clock/date color or font type) and accent colors (mapped to the nearest
-theme) via `Application.WatchFaceConfig`; choices preview live and are
-mirrored into the app properties on Apply, so Garmin Connect and the watch
-share one source of truth.
+**Customize** entry: `resources/configs/watchface.xml` exposes clock/date
+colors, font types and accent colors (each accent maps to the nearest theme)
+via `Application.WatchFaceConfig`. Choices preview live and are mirrored into
+the app properties on Apply, so Garmin Connect and the watch share one source
+of truth. Cancel discards the preview.
 
-Garmin Connect settings: theme, up to 11 quotes (overriding `quotes.txt`),
-quote change interval, leading zero, date format, steps/distance, font style,
-font type and time/date color. See `resources/settings/`.
+Garmin Connect settings (`resources/settings/`):
+
+| Setting | Values |
+|---|---|
+| Theme | Dark, Light, Neon, Solar |
+| Quotes | up to 11 entries; overrides `quotes.txt` |
+| Phrase interval | 30 s, 1 min, 5 min, 15 min, 1 h |
+| Leading zero | on/off |
+| Date format | long, numeric, weekday, short |
+| Steps / distance | steps, km, miles |
+| Font style | default, large, compact, mild numbers |
+| Font type | system, Roboto, condensed, condensed bold, italic |
+| Clock color | accent, white, cyan, amber |
 
 ## Assets
 
-Row icons are the face's original 72px PNGs in `resources/drawables/`;
-`resources-legacy/` holds 16px copies used by pre-API-4 devices. The battery
+Row icons are the face's original 72 px PNGs in `resources/drawables/`;
+`resources-legacy/` holds 16 px copies used by pre-API-4 devices. The battery
 meter is drawn (outline, nub, level fill), not a bitmap. Everything else is
 drawn with the `Dc` API, so there are no generated assets to rebuild.
 
@@ -61,8 +82,9 @@ drawn with the `Dc` API, so there are no generated assets to rebuild.
 Requires the Connect IQ SDK (9.1.0) and the developer key at `../developer_key`.
 
 ```bash
-./build.sh            # bin/CustomQuotesWF.prg for fr970
+./build.sh            # bin/CustomQuotesWF.prg for fr970 (default)
 ./build.sh fr965      # another device
 ./build.sh package    # bin/CustomQuotesWF.iq for all products in manifest.xml
-monkeydo bin/CustomQuotesWF.prg fr970   # run in the simulator
+./sim.sh fr970        # build, run in the simulator, save a window screenshot
+monkeydo bin/CustomQuotesWF.prg fr970   # reload the current build in the sim
 ```
