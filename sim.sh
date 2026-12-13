@@ -11,6 +11,9 @@ PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$PROJECT_DIR"
 mkdir -p screenshots bin
 
+echo "Baking quotes.txt..."
+python3 tools/gen-quotes.py
+
 echo "Building for $DEVICE..."
 "$SDK_DIR/bin/monkeyc" -w -y ../developer_key -f monkey.jungle -o bin/CustomQuotesWF.prg -d "$DEVICE" 2>&1 | grep -v 'launcher icon' || true
 

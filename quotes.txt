@@ -1,0 +1,15 @@
+# Built-in quotes, one per line. Blank lines and lines starting with # are
+# skipped. tools/gen-quotes.py bakes this file into the watch face at build
+# time (run by ./build.sh and ./sim.sh).
+# Quotes set in Garmin Connect replace this list on the watch.
+Be present
+No situation is as desperate as it seems
+Do hard things
+Friction builds resilience
+80% of the job is showing up
+Some things are in our control and others not
+What stands in the way becomes the way
+We suffer more in imagination than in reality
+Happiness is not attained by achieving your desires, but by eliminating them
+A good traveller has no fixed plans and is not intent on arriving
+Never complain, never explain

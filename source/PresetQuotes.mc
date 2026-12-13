@@ -1,0 +1,19 @@
+// Generated from quotes.txt by tools/gen-quotes.py; do not edit.
+// Add or change quotes in quotes.txt and rebuild.
+using Toybox.Lang;
+
+class PresetQuotes {
+    static var LIST as Lang.Array<Lang.String> = [
+        "Be present",
+        "No situation is as desperate as it seems",
+        "Do hard things",
+        "Friction builds resilience",
+        "80% of the job is showing up",
+        "Some things are in our control and others not",
+        "What stands in the way becomes the way",
+        "We suffer more in imagination than in reality",
+        "Happiness is not attained by achieving your desires, but by eliminating them",
+        "A good traveller has no fixed plans and is not intent on arriving",
+        "Never complain, never explain",
+    ];
+}

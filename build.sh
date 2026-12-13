@@ -13,6 +13,9 @@ KEY="$(cd "$(dirname "$0")/.." && pwd)/developer_key"
 
 mkdir -p bin
 
+echo "Baking quotes.txt..."
+python3 tools/gen-quotes.py
+
 if [ "$1" = "package" ]; then
     echo "Packaging CustomQuotesWF.iq for all manifest products..."
     "$MONKEYC" -w --package-app -y "$KEY" -f monkey.jungle -o bin/CustomQuotesWF.iq

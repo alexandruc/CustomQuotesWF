@@ -24,6 +24,9 @@ source/CustomQuotesWFView.mc     WatchFace: clock, date, metrics, quote, AOD
 source/CustomQuotesWFDelegate.mc on-watch Customize callbacks
 source/Theme.mc                  theme palette (lattice-exact colors)
 source/Phrases.mc                quote pool + rotation interval
+source/PresetQuotes.mc           GENERATED from quotes.txt (do not edit)
+quotes.txt                       built-in quotes, one per line (the one place to edit)
+tools/gen-quotes.py              bakes quotes.txt into source/PresetQuotes.mc
 source/Background.mc             background fill drawable
 source/Props.mc                  typed settings reads with defaults
 resources/drawables/             original 72px row icons + launcher icon
@@ -41,6 +44,7 @@ resources/strings/strings.xml
 ./build.sh fr245           # legacy path (24px icons, no vector fonts)
 ./build.sh package         # release .iq
 ./sim.sh fr970 shot.png    # build + launch simulator + screenshot
+python3 tools/gen-quotes.py   # bake quotes.txt (build.sh/sim.sh do this too)
 ```
 
 ## Monkey C gotchas (project-specific)
@@ -66,6 +70,9 @@ resources/strings/strings.xml
   through `Application.getApp().isSleeping()`.
 - The quote wrap result is cached by (phrase, font generation, width); bump
   `fontGen` when fonts change. Up to three rows show; longer phrases scroll.
+- Built-in quotes live only in `quotes.txt`; `source/PresetQuotes.mc` and the
+  settings defaults are gone. Never hand-edit `PresetQuotes.mc` — the build
+  regenerates it, and `Phrases` uses it when the Quotes property is unset.
 - `Application.getApp().getProperty()` returns null for unset keys — read via
   `Props`.
 - All geometry derives from `dc.getWidth()/getHeight()`; never hardcode pixels.

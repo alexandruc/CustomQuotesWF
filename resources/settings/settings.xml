@@ -13,41 +13,6 @@
         <setting title="@Strings.QuoteTitle" type="string">
             <settingConfig id="quote" type="alphaNumeric" maxLength="150"/>
         </setting>
-        <defaults>
-            <entry>
-                <default id="quote">Be present</default>
-            </entry>
-            <entry>
-                <default id="quote">No situation is as desperate as it seems</default>
-            </entry>
-            <entry>
-                <default id="quote">Do hard things</default>
-            </entry>
-            <entry>
-                <default id="quote">Friction builds resilience</default>
-            </entry>
-            <entry>
-                <default id="quote">80% of the job is showing up</default>
-            </entry>
-            <entry>
-                <default id="quote">Some things are in our control and others not</default>
-            </entry>
-            <entry>
-                <default id="quote">What stands in the way becomes the way</default>
-            </entry>
-            <entry>
-                <default id="quote">We suffer more in imagination than in reality</default>
-            </entry>
-            <entry>
-                <default id="quote">Happiness is not attained by achieving your desires, but by eliminating them</default>
-            </entry>
-            <entry>
-                <default id="quote">A good traveller has no fixed plans and is not intent on arriving</default>
-            </entry>
-            <entry>
-                <default id="quote">Never complain, never explain</default>
-            </entry>
-        </defaults>
     </setting>
 
     <setting propertyKey="@Properties.PhraseInterval" title="@Strings.PhraseIntervalTitle">

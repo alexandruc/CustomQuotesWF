@@ -56,17 +56,4 @@
     <string id="StyleFontCondBold">Font: condensed bold</string>
     <string id="StyleFontItalic">Font: italic</string>
 
-    <!-- Baked fallback quotes (used until the Quotes setting is seeded).
-         Keep in sync with the <defaults> in resources/settings/settings.xml. -->
-    <string id="Quote1">Be present</string>
-    <string id="Quote2">No situation is as desperate as it seems</string>
-    <string id="Quote3">Do hard things</string>
-    <string id="Quote4">Friction builds resilience</string>
-    <string id="Quote5">80% of the job is showing up</string>
-    <string id="Quote6">Some things are in our control and others not</string>
-    <string id="Quote7">What stands in the way becomes the way</string>
-    <string id="Quote8">We suffer more in imagination than in reality</string>
-    <string id="Quote9">Happiness is not attained by achieving your desires, but by eliminating them</string>
-    <string id="Quote10">A good traveller has no fixed plans and is not intent on arriving</string>
-    <string id="Quote11">Never complain, never explain</string>
 </strings>

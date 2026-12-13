@@ -13,10 +13,11 @@ large rotating quote.
   value) — weather + temperature, the next sunrise/sunset time, steps or
   distance, and the original face's battery meter + percentage. The row reuses
   the original face's icon art (`icon_*.png`); five-digit step counts fit.
-- Up to 11 custom quotes, wrapped to 88% of the screen width at a large size;
-  short quotes render on one line, up to three lines are shown, and
-  longer-than-three-line quotes scroll one line at a time. No author/title
-  lines.
+- Built-in quotes come from `quotes.txt` (one per line), baked in at build
+  time; quotes set in Garmin Connect (up to 11) replace them. Text is wrapped
+  to 88% of the screen width at a large size; short quotes render on one line,
+  up to three lines are shown, and longer quotes scroll one line at a time.
+  No author/title lines.
 - Always-on/low power renders only the time (burn-in and battery friendly).
 - Four color themes (Dark, Light, Neon, Solar; MIP 4x4x4 lattice colors),
   time/date color override, font style preset and vector font type
@@ -24,6 +25,13 @@ large rotating quote.
 - Responsive: API 4+ devices scale the 72px icons to the row height; pre-API-4
   devices (fr245/fr245m/fr945) use 24px copies from `resources-legacy/` and a
   vector-font-free layout.
+
+## Adding quotes
+
+Edit `quotes.txt` (one quote per line; blank lines and `#` comments are
+ignored) and rebuild — `./build.sh` and `./sim.sh` run
+`tools/gen-quotes.py`, which writes `source/PresetQuotes.mc`. Do not edit that
+generated file.
 
 ## Settings
 
@@ -34,9 +42,9 @@ theme) via `Application.WatchFaceConfig`; choices preview live and are
 mirrored into the app properties on Apply, so Garmin Connect and the watch
 share one source of truth.
 
-Garmin Connect settings: theme, up to 11 quotes, quote change interval,
-leading zero, date format, steps/distance, font style, font type and
-time/date color. See `resources/settings/`.
+Garmin Connect settings: theme, up to 11 quotes (overriding `quotes.txt`),
+quote change interval, leading zero, date format, steps/distance, font style,
+font type and time/date color. See `resources/settings/`.
 
 ## Assets
 

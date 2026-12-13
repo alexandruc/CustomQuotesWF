@@ -1,7 +1,6 @@
 using Toybox.Application;
 using Toybox.Lang;
 using Toybox.Time;
-using Toybox.WatchUi;
 
 class Phrases {
 
@@ -28,14 +27,8 @@ class Phrases {
         }
         if (list.size() == 0) {
             // Sideloaded / fresh installs may never seed the Quotes property;
-            // fall back to the baked string resources so quotes always show.
-            var fb = [Rez.Strings.Quote1, Rez.Strings.Quote2, Rez.Strings.Quote3,
-                      Rez.Strings.Quote4, Rez.Strings.Quote5, Rez.Strings.Quote6,
-                      Rez.Strings.Quote7, Rez.Strings.Quote8, Rez.Strings.Quote9,
-                      Rez.Strings.Quote10, Rez.Strings.Quote11];
-            for (var i = 0; i < fb.size(); i++) {
-                list.add(WatchUi.loadResource(fb[i]) as Lang.String);
-            }
+            // fall back to the preset list baked from quotes.txt at build time.
+            list = PresetQuotes.LIST;
         }
         quotes = list as Lang.Array<Lang.String>;
 
