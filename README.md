@@ -81,8 +81,11 @@ drawn with the `Dc` API, so there are no generated assets to rebuild.
 ## Build
 
 Requires the Connect IQ SDK (9.1.0) and the developer key at `../developer_key`.
-The manifest targets 36 products across the Forerunner, epix, fēnix 7/8 and venu
-families (52 builds with size variants).
+The manifest targets 43 products across the Forerunner, epix, fēnix 7/8/9 and
+venu families (59 builds with size variants). Devices must be downloaded first:
+`connect-iq-sdk-manager-cli device download -d <id> --include-fonts` (the CLI
+stores them under `~/.Garmin/ConnectIQ/Devices`; on macOS link or copy them into
+`~/Library/Application Support/Garmin/ConnectIQ/Devices` so `monkeyc` sees them).
 
 ```bash
 ./build.sh            # bin/CustomQuotesWF.prg for fr970 (default)
