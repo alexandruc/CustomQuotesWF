@@ -3,6 +3,8 @@
     <bitmap id="LauncherIcon" filename="launcher_icon.png" dithering="none"/>
 
     <!-- Original face icons (72px, scaled to the metrics row on API 4+). -->
+    <bitmap id="IconSunrise" filename="icon_sunrise.png" dithering="none"/>
+    <bitmap id="IconSunset" filename="icon_sunset.png" dithering="none"/>
     <bitmap id="IconShoe" filename="icon_shoe.png" dithering="none"/>
     <bitmap id="IconSun" filename="icon_sun.png" dithering="none"/>
     <bitmap id="IconMoon" filename="icon_moon.png" dithering="none"/>

@@ -3,6 +3,8 @@
      Same resource ids as resources/drawables; this path is appended for
      fr245/fr245m/fr945 in monkey.jungle. -->
 <drawables>
+    <bitmap id="IconSunrise" filename="icon_sunrise_24.png" dithering="none"/>
+    <bitmap id="IconSunset" filename="icon_sunset_24.png" dithering="none"/>
     <bitmap id="IconShoe" filename="icon_shoe_24.png" dithering="none"/>
     <bitmap id="IconSun" filename="icon_sun_24.png" dithering="none"/>
     <bitmap id="IconMoon" filename="icon_moon_24.png" dithering="none"/>

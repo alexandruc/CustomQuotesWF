@@ -55,6 +55,12 @@ resources/strings/strings.xml
   swaps on condition change) and keep legacy assets small.
 - The battery meter is drawn with `Dc` primitives (rounded rect + nub + level
   fill), not a bitmap.
+- The metrics row is four two-line groups (icon above a centered value) at
+  0.125/0.375/0.625/0.875 of the width. On a 240px screen the value font drops
+  to `FONT_XTINY` so a five-digit step count clears the neighbouring columns.
+- The sun group shows the next event: sunrise today, sunset after that,
+  tomorrow's sunrise once the sun has set (`UpdateSun` may call the ephemeris
+  for `now + 1 day` once per 15 minutes).
 - `onEnterSleep`/`onExitSleep` are not perfectly reliable; `updateCadence()`
   recovers the power state from the update stream. All low-power gating goes
   through `Application.getApp().isSleeping()`.

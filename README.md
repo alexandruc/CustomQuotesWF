@@ -9,9 +9,10 @@ large rotating quote.
 
 - All-caps date (weekday format by default) and a large `HH:MM` clock
   (respects the 12/24 h setting).
-- Metrics row between two thin rules: weather icon + temperature, steps or
+- Metrics row between two thin rules: four two-line groups (icon above the
+  value) — weather + temperature, the next sunrise/sunset time, steps or
   distance, and the original face's battery meter + percentage. The row reuses
-  the original face's icon art (`icon_*.png`).
+  the original face's icon art (`icon_*.png`); five-digit step counts fit.
 - Up to 11 custom quotes, wrapped to 88% of the screen width at a large size;
   short quotes render on one line, up to three lines are shown, and
   longer-than-three-line quotes scroll one line at a time. No author/title

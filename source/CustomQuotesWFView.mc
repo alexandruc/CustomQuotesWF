@@ -29,6 +29,8 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
     // The shoe is resident; one weather icon at a time is loaded on change
     // (heap-friendly on old devices).
     hidden var stepsRef = null;
+    hidden var sunriseIcon = null;
+    hidden var sunsetIcon = null;
     hidden var weatherRef = null;
     hidden var weatherKindCached = -1;
 
@@ -38,6 +40,9 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
     hidden var weatherCond = -1;
     hidden var weatherTemp = "--";
     hidden var sunSecs = 0;
+    hidden var sunRiseSecs = 0;
+    hidden var sunSetSecs = 0;
+    hidden var sunIsRise = true;
     hidden var night = false;
 
     // Low-power cadence recovery (dropped onEnter/onExitSleep callbacks).
@@ -55,17 +60,20 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
     ];
 
     // Layout, as fractions of the screen size.
-    hidden const DATE_Y = 0.075;
-    hidden const TIME_Y = 0.235;
-    hidden const RULE1_Y = 0.360;
-    hidden const RULE2_Y = 0.478;
-    hidden const ROW_Y = 0.419;
+    hidden const DATE_Y = 0.060;
+    hidden const TIME_Y = 0.215;
+    hidden const RULE1_Y = 0.330;
+    hidden const RULE2_Y = 0.485;
+    hidden const ICON_Y = 0.378;
+    hidden const VALUE_Y = 0.438;
     hidden const RULE_X0 = 0.09;
     hidden const RULE_X1 = 0.91;
-    hidden const COL0 = 0.25;
-    hidden const COL1 = 0.50;
-    hidden const COL2 = 0.75;
-    hidden const ICON_FRAC = 0.10;
+    hidden const COL0 = 0.125;
+    hidden const COL1 = 0.375;
+    hidden const COL2 = 0.625;
+    hidden const COL3 = 0.875;
+    hidden const ICON_FRAC = 0.062;
+    hidden const VALUE_FRAC = 0.058;
     hidden const QUOTE_TOP = 0.52;
     hidden const QUOTE_BOT = 0.93;
     hidden const QUOTE_W = 0.88;
@@ -147,7 +155,7 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
                 gFontDate = typefaceAt((height * 0.070).toNumber());
                 quotePx = (height * 0.075).toNumber();
                 gFontQuote = typefaceAt(quotePx);
-                gFontValue = typefaceAt((height * 0.066).toNumber());
+                gFontValue = typefaceAt((height * VALUE_FRAC).toNumber());
             } else {
                 typefaceFaces = null;
                 quotePx = 0;
@@ -183,7 +191,9 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         }
         gFontDate = Graphics.FONT_TINY;
         gFontQuote = Graphics.FONT_TINY;
-        gFontValue = Graphics.FONT_TINY;
+        // Four two-line groups on a 240px MIP screen leave ~60px per column;
+        // a five-digit step count in FONT_TINY nearly touches its neighbours.
+        gFontValue = (height > 0 && height < 300) ? Graphics.FONT_XTINY : Graphics.FONT_TINY;
     }
 
     hidden function typefaceAt(px) {
@@ -207,6 +217,8 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         weatherRef = null;
         weatherKindCached = -1;
         stepsRef = WatchUi.loadResource(Rez.Drawables.IconShoe);
+        sunriseIcon = WatchUi.loadResource(Rez.Drawables.IconSunrise);
+        sunsetIcon = WatchUi.loadResource(Rez.Drawables.IconSunset);
     }
 
     function onUpdate(dc) {
@@ -368,6 +380,9 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         }
         sunSecs = now.value();
         night = false;
+        sunRiseSecs = 0;
+        sunSetSecs = 0;
+        sunIsRise = true;
         if (!(Toybox has :Weather)) {
             return;
         }
@@ -389,7 +404,29 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         var ss = Weather.getSunset(pos, now);
         if (sr != null && ss != null) {
             var t = now.value();
-            night = t < sr.value() || t > ss.value();
+            var rise = sr.value();
+            var set = ss.value();
+            if (rise > 0 && set > 0) {
+                night = t < rise || t > set;
+                // The group shows the next sun event: sunrise today before it
+                // has happened, sunset after that, tomorrow's sunrise once the
+                // sun has set.
+                if (t < rise) {
+                    sunRiseSecs = rise;
+                    sunSetSecs = 0;
+                    sunIsRise = true;
+                } else if (t < set) {
+                    sunRiseSecs = 0;
+                    sunSetSecs = set;
+                    sunIsRise = false;
+                } else {
+                    var next = now.add(new Time.Duration(86400));
+                    var sr2 = Weather.getSunrise(pos, next);
+                    sunRiseSecs = (sr2 != null && sr2.value() > t) ? sr2.value() : rise;
+                    sunSetSecs = 0;
+                    sunIsRise = true;
+                }
+            }
         }
     }
 
@@ -399,8 +436,8 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         if (s < 10) {
             s = 10;
         }
-        var y = (height * ROW_Y).toNumber();
-        var gap = (width * 0.012).toNumber();
+        var iconY = (height * ICON_Y).toNumber();
+        var valueY = (height * VALUE_Y).toNumber();
 
         var steps = "--";
         if (distanceUnit == 0) {
@@ -415,13 +452,21 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
             steps = km.format("%.1f");
         }
 
-        drawGroup(dc, weatherIconRef(), weatherTemp, (width * COL0).toNumber(), y, s, gap);
-        drawGroup(dc, stepsRef, steps, (width * COL1).toNumber(), y, s, gap);
-        drawBattery(dc, (width * COL2).toNumber(), y, s, gap);
+        var sunText = "--:--";
+        var sunVal = sunIsRise ? sunRiseSecs : sunSetSecs;
+        if (sunVal > 0) {
+            sunText = formatClock(sunVal);
+        }
+
+        drawTwoLine(dc, weatherIconRef(), weatherTemp, (width * COL0).toNumber(), iconY, s, valueY);
+        drawTwoLine(dc, sunIsRise ? sunriseIcon : sunsetIcon, sunText,
+            (width * COL1).toNumber(), iconY, s, valueY);
+        drawTwoLine(dc, stepsRef, steps, (width * COL2).toNumber(), iconY, s, valueY);
+        drawBattery(dc, (width * COL3).toNumber(), iconY, s, valueY);
     }
 
-    // Icon + value on one line, the pair centered on the column.
-    hidden function drawGroup(dc, ref, text, cx, y, s, gap) {
+    // Icon above, value below, both centered on the column.
+    hidden function drawTwoLine(dc, ref, text, cx, iconY, s, valueY) {
         if (ref == null) {
             return;
         }
@@ -429,30 +474,24 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         // (resources-legacy) and draw them as-is.
         var scaled = dc has :drawScaledBitmap;
         var icon = scaled ? s : 24;
-        var tw = dc.getTextWidthInPixels(text, gFontValue);
-        var total = icon + gap + tw;
-        var x = cx - total / 2;
-        if (x < 2) {
-            x = 2;
-        }
         if (scaled) {
-            dc.drawScaledBitmap(x, y - s / 2, s, s, ref);
+            dc.drawScaledBitmap(cx - s / 2, iconY - s / 2, s, s, ref);
         } else {
-            dc.drawBitmap(x, y - icon / 2, ref);
+            dc.drawBitmap(cx - icon / 2, iconY - icon / 2, ref);
         }
         dc.setColor(gTheme.metricValue, Graphics.COLOR_TRANSPARENT);
         dc.drawText(
-            x + icon + gap,
-            y,
+            cx,
+            valueY,
             gFontValue,
             text,
-            Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
         );
     }
 
-    // The original face's battery meter: outline + nub, level fill, and the
-    // percentage beside it.
-    hidden function drawBattery(dc, cx, y, s, gap) {
+    // The original face's battery meter above the percentage: outline + nub
+    // with the level fill.
+    hidden function drawBattery(dc, cx, iconY, s, valueY) {
         var level = System.getSystemStats().battery.toNumber();
         var color = gTheme.metricValue;
         if (level <= 10) {
@@ -460,19 +499,13 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         } else if (level <= 25) {
             color = 0xFFAA00;
         }
-        var mh = (s * 0.62).toNumber();
+        var mh = (s * 0.66).toNumber();
         if (mh < 8) {
             mh = 8;
         }
         var mw = (mh * 1.9).toNumber();
-        var text = level.format("%d") + "%";
-        var tw = dc.getTextWidthInPixels(text, gFontValue);
-        var total = mw + gap + tw;
-        var x = cx - total / 2;
-        if (x < 2) {
-            x = 2;
-        }
-        var top = y - mh / 2;
+        var x = cx - mw / 2;
+        var top = iconY - mh / 2;
         var body = mw - 3; // 3px nub on the right
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         dc.drawRoundedRectangle(x, top, body, mh, 2);
@@ -487,12 +520,32 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         }
         dc.setColor(gTheme.metricValue, Graphics.COLOR_TRANSPARENT);
         dc.drawText(
-            x + mw + gap,
-            y,
+            cx,
+            valueY,
             gFontValue,
-            text,
-            Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER
+            level.format("%d") + "%",
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
         );
+    }
+
+    // HH:MM for a moment of the day, in the device's 12/24 h format.
+    hidden function formatClock(secs) {
+        var gi = Gregorian.info(new Time.Moment(secs), Time.FORMAT_SHORT);
+        var hour = gi.hour;
+        if (!System.getDeviceSettings().is24Hour) {
+            if (hour > 12) {
+                hour -= 12;
+            } else if (hour == 0) {
+                hour = 12;
+            }
+        }
+        var hs;
+        if (leadingZero) {
+            hs = hour.format("%02d");
+        } else {
+            hs = hour.format("%d");
+        }
+        return hs + ":" + gi.min.format("%02d");
     }
 
     hidden function weatherIconRef() {
