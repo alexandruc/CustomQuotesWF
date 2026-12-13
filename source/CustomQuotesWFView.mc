@@ -570,15 +570,29 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
             sunText = formatClock(sunVal);
         }
 
-        drawTwoLine(dc, weatherIconRef(), weatherTemp, (width * COL0).toNumber(), iy, s, vy);
+        drawTwoLine(dc, weatherIconRef(), weatherTemp, (width * COL0).toNumber(), iy, s, vy,
+            degreeShift(dc, weatherTemp));
         drawTwoLine(dc, sunIsRise ? sunriseIcon : sunsetIcon, sunText,
-            (width * COL1).toNumber(), iy, s, vy);
-        drawTwoLine(dc, stepsRef, steps, (width * COL2).toNumber(), iy, s, vy);
+            (width * COL1).toNumber(), iy, s, vy, 0);
+        drawTwoLine(dc, stepsRef, steps, (width * COL2).toNumber(), iy, s, vy, 0);
         drawBattery(dc, (width * COL3).toNumber(), iy, s, vy);
     }
 
-    // Icon above, value below, both centered on the column.
-    hidden function drawTwoLine(dc, ref, text, cx, iy, s, vy) {
+    // Centers the digits of "61°" rather than the whole string: centering the
+    // string makes the trailing degree push the number left of the icon.
+    hidden function degreeShift(dc, text) {
+        if (text.length() < 2 ||
+            !text.substring(text.length() - 1, text.length()).equals("°")) {
+            return 0;
+        }
+        var full = (dc.getTextDimensions(text, gFontValue) as Lang.Array<Lang.Number>)[0];
+        var num = (dc.getTextDimensions(text.substring(0, text.length() - 1), gFontValue) as Lang.Array<Lang.Number>)[0];
+        return (full - num) / 2;
+    }
+
+    // Icon above, value below, both centered on the column (dx shifts the
+    // value optically, e.g. for a trailing degree sign).
+    hidden function drawTwoLine(dc, ref, text, cx, iy, s, vy, dx) {
         if (ref == null) {
             return;
         }
@@ -593,7 +607,7 @@ class CustomQuotesWFView extends WatchUi.WatchFace {
         }
         dc.setColor(gTheme.metricValue, Graphics.COLOR_TRANSPARENT);
         dc.drawText(
-            cx,
+            cx + dx,
             vy,
             gFontValue,
             text,

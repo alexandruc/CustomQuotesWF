@@ -66,8 +66,10 @@ python3 tools/gen-quotes.py   # bake quotes.txt (build.sh/sim.sh do this too)
   `FONT_SMALL` → `FONT_TINY` → `FONT_XTINY` (the `Compact` style keeps
   `FONT_XTINY`). `layoutMetrics(dc)` then centers the icon+value pair in the
   band with equal margins and a fixed gap, using the fitted value's line
-  height. A compact screen also moves the date/time/rules down (round-edge
-  crop) and caps the quote at two rows inside a narrower band.
+  height. The temperature is centered on its digits, not the string: a
+  trailing `°` would otherwise push the number left of the icon
+  (`degreeShift`). A compact screen also moves the date/time/rules down
+  (round-edge crop) and caps the quote at two rows inside a narrower band.
 - The sun group shows the next event: sunrise today, sunset after that,
   tomorrow's sunrise once the sun has set (`UpdateSun` may call the ephemeris
   for `now + 1 day` once per 15 minutes).
